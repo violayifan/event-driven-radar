@@ -1,0 +1,421 @@
+[
+  {
+    "topic": "models",
+    "title": "MiniMax · 反弹先于 M4 发布",
+    "thesis": "11 月底先有低位反弹，M4 和推理成本优化随后出现。区分硬件成本、总推理成本与最终毛利，继续核对付费调用和 EDA 续约。",
+    "steps": [
+      {
+        "date": "2026-11-27",
+        "text": "港股科网反弹，MiniMax 盘中已涨逾一成，不能把 11 月 25 日低点当作事前可知买点。",
+        "source": "新浪财经",
+        "url": "https://finance.sina.com.cn/stock/hkstock/marketalerts/2026-11-27/doc-inkaczqh7815268.shtml"
+      },
+      {
+        "date": "2026-12-03",
+        "text": "M4 晚间正式发布，披露原生多模态与国产芯片推理部署。按次日观察。",
+        "source": "证券时报",
+        "url": "https://www.stcn.com/article/detail/4367565.html",
+        "anchor": "2026-12-04",
+        "targets": [
+          "hk00100"
+        ],
+        "tone": 1
+      },
+      {
+        "date": "2026-12-04",
+        "text": "技术说明强调稀疏注意力、长上下文与单位缓存开销，性能为公司披露。",
+        "source": "MiniMax",
+        "url": "https://www.minimax.io/blog/m4"
+      },
+      {
+        "date": "2026-12-07",
+        "text": "MFlashKV 开源，降本数据针对特定 KV 缓存存储方案。",
+        "source": "MiniMax",
+        "url": "https://www.minimax.io/blog/mflashkv-open",
+        "anchor": "2026-12-07",
+        "targets": [
+          "hk00100"
+        ],
+        "tone": 1
+      },
+      {
+        "date": "2026-12-11",
+        "text": "研究版 MIM 向受信任机构开放小范围内测。",
+        "source": "澎湃新闻",
+        "url": "https://m.thepaper.cn/newsDetail_forward_34663669",
+        "anchor": "2026-12-11",
+        "targets": [
+          "hk00100"
+        ],
+        "tone": 1
+      },
+      {
+        "date": "2026-12-22",
+        "text": "与四家 EDA 公司合作探索芯片设计，缺少可据以测算利润的订单规模。",
+        "source": "MiniMax",
+        "url": "https://www.minimax.io/blog/eda-chip-design",
+        "anchor": "2026-12-22",
+        "targets": [
+          "hk00100"
+        ],
+        "tone": 1
+      }
+    ]
+  },
+  {
+    "topic": "models",
+    "title": "Anthropic · 上市、调仓与模型更新",
+    "thesis": "早期电子设计演示在上市之前。12 月调仓与新模型同日，价格不能拆分两个因素。核对算力成本和经营利润率。",
+    "steps": [
+      {
+        "date": "2026-11-09",
+        "text": "Fable 及 Mythos 5.2 展示电子原型设计等能力。",
+        "source": "Anthropic",
+        "url": "https://www.anthropic.com/claude-fable-and-mythos-5-2"
+      },
+      {
+        "date": "2026-11-18",
+        "text": "IPO 定价 83 美元，11 月 19 日交易。发行价不作为二级市场的模拟成本。",
+        "source": "Anthropic",
+        "url": "https://www.anthropic.com/news/anthropic-prices-initial-public-offering"
+      },
+      {
+        "date": "2026-12-03",
+        "text": "纳斯达克宣布 ANT 将在 12 月 21 日开盘前纳入 Nasdaq-100。",
+        "source": "Nasdaq",
+        "url": "https://ir.nasdaq.com/news-releases/news-release-details/anthropic-pbc-join-nasdaq-100-indexr-inclusion-coincide-annual",
+        "anchor": "2026-12-04",
+        "targets": [
+          "usANT.OQ"
+        ],
+        "tone": 1
+      },
+      {
+        "date": "2026-12-21",
+        "text": "推出 Opus 和 Sonnet 5.6，强调编程、分析和设计能力。",
+        "source": "Anthropic",
+        "url": "https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6",
+        "anchor": "2026-12-21",
+        "targets": [
+          "usANT.OQ"
+        ],
+        "tone": 1
+      }
+    ]
+  },
+  {
+    "topic": "cyber",
+    "title": "网安 · 故障、攻击与真实订单",
+    "thesis": "服务宕机不等于确认攻击。观察美股防护平台和 A 股政企客户链启动差异，再看订阅预算与合同能否兑现。",
+    "steps": [
+      {
+        "date": "2026-11-12",
+        "text": "微软多项在线服务中断，故障本身不能证明是攻击。",
+        "source": "AP",
+        "url": "https://apnews.com/article/6376045281feb430c0b923e3a4b251c2",
+        "anchor": "2026-11-12",
+        "targets": [
+          "us"
+        ],
+        "tone": 0
+      },
+      {
+        "date": "2026-11-18",
+        "text": "航空与银行等故障陆续受到关注，部分机构否认与网络攻击有关。A 股板块反弹与固定样本未必同向。",
+        "source": "东方财富",
+        "url": "https://finance.eastmoney.com/a/202611183934106728.html",
+        "anchor": "2026-11-18",
+        "targets": [
+          "cn"
+        ],
+        "tone": 0
+      },
+      {
+        "date": "2026-11-23",
+        "text": "CrowdStrike 提前公布季报，收入同比增 28%，ARR 增 27%，不能归功于本月事件。",
+        "source": "SEC",
+        "url": "https://www.sec.gov/Archives/edgar/data/1535527/000153552726000035/crwd-20261123xex991.htm",
+        "anchor": "2026-11-23",
+        "targets": [
+          "usCRWD.OQ"
+        ],
+        "tone": 1
+      },
+      {
+        "date": "2026-12-03",
+        "text": "安全升级讨论扩散，量子及安全板块共振。",
+        "source": "财联社",
+        "url": "https://www.cls.cn/detail/2552486",
+        "anchor": "2026-12-03",
+        "targets": [
+          "cn",
+          "us"
+        ],
+        "tone": 0
+      },
+      {
+        "date": "2026-12-14",
+        "text": "多国攻击和数据泄露报道进一步引发关注。",
+        "source": "中国青年网",
+        "url": "https://news.youth.cn/gj/202612/t20261214_17013600.htm"
+      },
+      {
+        "date": "2026-12-23",
+        "text": "Palo Alto Networks 拟收购 Terra Security，仍有交割和整合风险。",
+        "source": "PANW",
+        "url": "https://www.paloaltonetworks.com/company/press/2026/palo-alto-networks-to-acquire-terra-security--bringing-agentic-offensive-security-to-defenders",
+        "anchor": "2026-12-23",
+        "targets": [
+          "usPANW.OQ"
+        ],
+        "tone": 1
+      }
+    ]
+  },
+  {
+    "topic": "quantum",
+    "title": "量子 · 硬件突破与安全需求",
+    "thesis": "量子硬件、通信设备和安全软件处在不同商业阶段。安全升级需求未必转化为量子计算机采购。",
+    "steps": [
+      {
+        "date": "2026-11-05",
+        "text": "IonQ 三季度收入 1.738 亿美元，同比增 336%，上调全年指引。",
+        "source": "IonQ",
+        "url": "https://www.ionq.com/news/ionq-announces-record-3q26-revenues-and-raises-fy2026-guidance-to-505---515-million-as-backlog-grows-to-1-2-billion",
+        "anchor": "2026-11-06",
+        "targets": [
+          "usIONQ.N"
+        ],
+        "tone": 1
+      },
+      {
+        "date": "2026-11-11",
+        "text": "IBM 公布新一代 Nighthawk 硬件进展和扩展计划，用同行检验扩散。",
+        "source": "IBM",
+        "url": "https://newsroom.ibm.com/2026-11-11-ibm-quantum-nighthawk-demonstrates-new-levels-of-speed-and-quality%2C-with-plans-to-scale-beyond-1%2C000-qubits-in-2027",
+        "anchor": "2026-11-11",
+        "targets": [
+          "us"
+        ],
+        "tone": 0
+      },
+      {
+        "date": "2026-11-26",
+        "text": "中关村量子大会开幕，集中展示硬件等成果。会后报道仅作背景。",
+        "source": "北京市科委",
+        "url": "https://kw.beijing.gov.cn/xwdt/kcyx/kcyxkchd/202611/t20261130_4960310.html"
+      },
+      {
+        "date": "2026-11-30",
+        "text": "美国 AI 研究消息引发安全担忧，后续报道回溯至当日。",
+        "source": "中国青年网",
+        "url": "https://news.youth.cn/gj/202612/t20261214_17013600.htm"
+      },
+      {
+        "date": "2026-12-03",
+        "text": "产业界呼吁加快安全升级，资本市场反应扩散。",
+        "source": "财联社",
+        "url": "https://www.cls.cn/detail/2552175",
+        "anchor": "2026-12-03",
+        "targets": [
+          "cn",
+          "us"
+        ],
+        "tone": 0
+      },
+      {
+        "date": "2026-12-04",
+        "text": "国盾量子异动公告披露前三季度归母亏损约 4707 万元，盈利仍待验证。",
+        "source": "公司公告",
+        "url": "https://static.cninfo.com.cn/finalpage/2026-12-04/1225706662.PDF",
+        "anchor": "2026-12-04",
+        "targets": [
+          "sh688027"
+        ],
+        "tone": -1
+      }
+    ]
+  },
+  {
+    "topic": "robot",
+    "title": "具身智能 · 采购、标准与应用",
+    "thesis": "追踪订单落地、供应链排产和回款。标准指南的成文日和公开日相隔八天，按公开日观察。",
+    "steps": [
+      {
+        "date": "2026-11-04",
+        "text": "仿真训练研究进展，报道于 11 月 20 日回溯该节点。",
+        "source": "上海证券报",
+        "url": "https://www.cnstock.com/commonDetail/831005"
+      },
+      {
+        "date": "2026-11-11",
+        "text": "永达与优必选签约，首批采购 400 台 U1 Pro，仍需验证交付。",
+        "source": "中国经济新闻网",
+        "url": "https://www.cet.com.cn/wzsy/cyzx/10660956.shtml",
+        "anchor": "2026-11-11",
+        "targets": [
+          "hk09880"
+        ],
+        "tone": 1
+      },
+      {
+        "date": "2026-12-18",
+        "text": "九部门标准指南于 08:47 公开，文件成文于 12 月 10 日。",
+        "source": "工信部",
+        "url": "https://wap.miit.gov.cn/jgsj/kjs/wjfb/art/2026/art_07ac797da30e4e739883264e1f5e65be.html",
+        "anchor": "2026-12-18",
+        "targets": [
+          "cn",
+          "hk"
+        ],
+        "tone": 0
+      },
+      {
+        "date": "2026-12-24",
+        "text": "宇树工厂应用引发关注，减速器走强。个别试点不代表供应链普遍获单。",
+        "source": "财联社",
+        "url": "https://www.cls.cn/detail/2571901",
+        "anchor": "2026-12-24",
+        "targets": [
+          "cn",
+          "hk"
+        ],
+        "tone": 0
+      }
+    ]
+  },
+  {
+    "topic": "chips",
+    "title": "芯片与存储 · 财报兑现",
+    "thesis": "比较财报后交易反应。即使增长很快也可能低于股价隐含预期，留意库存和算力采购周期。",
+    "steps": [
+      {
+        "date": "2026-11-12",
+        "text": "英伟达公布管理层变动，财报窗口叠加治理因素。",
+        "source": "NVIDIA",
+        "url": "https://investor.nvidia.com/news/press-release-details/2026/NVIDIA-Announces-CEO-Transition/default.aspx",
+        "anchor": "2026-11-12",
+        "targets": [
+          "usNVDA.OQ"
+        ],
+        "tone": -1
+      },
+      {
+        "date": "2026-11-17",
+        "text": "英伟达季营收 1158 亿美元，同比增 103%。",
+        "source": "NVIDIA",
+        "url": "https://investor.nvidia.com/news/press-release-details/2026/NVIDIA-Announces-Financial-Results-for-Third-Quarter-Fiscal-2027/default.aspx",
+        "anchor": "2026-11-18",
+        "targets": [
+          "usNVDA.OQ"
+        ],
+        "tone": 1
+      },
+      {
+        "date": "2026-12-17",
+        "text": "美光披露季度收入 636.1 亿美元，关注高预期下的交易反应。",
+        "source": "Micron",
+        "url": "https://investors.micron.com/news/press-release/2026/Micron-Technology-Inc--Reports-Record-Results-for-the-First-Quarter-of-Fiscal-2027/default.aspx",
+        "anchor": "2026-12-18",
+        "targets": [
+          "usMU.OQ"
+        ],
+        "tone": 1
+      }
+    ]
+  },
+  {
+    "topic": "crypto",
+    "title": "加密资产 · 风险传导反例",
+    "thesis": "同一新闻可能引发平台、持币企业与安全厂商相反的反应。注意成交量与持仓价值的不同影响。",
+    "steps": [
+      {
+        "date": "2026-12-03",
+        "text": "安全担忧下数字资产盘中急跌，比较美港相关权益。",
+        "source": "财联社",
+        "url": "https://www.cls.cn/detail/2552175",
+        "anchor": "2026-12-03",
+        "targets": [
+          "hk",
+          "us"
+        ],
+        "tone": -1
+      },
+      {
+        "date": "2026-12-25",
+        "text": "Coinbase 称平台问题导致部分公司资金损失，并表示客户资金未受影响。",
+        "source": "Investing.com",
+        "url": "https://www.investing.com/news/company-news/coinbase-says-bug-led-to-theft-of-small-amount-of-corporate-cash-5104119",
+        "anchor": "2026-12-25",
+        "targets": [
+          "usCOIN.OQ"
+        ],
+        "tone": -1
+      }
+    ]
+  },
+  {
+    "topic": "power",
+    "title": "电力 · 数据中心与核电",
+    "thesis": "长协与新建项目可研的兑现周期不同。跟踪电价、资本开支和审批。",
+    "steps": [
+      {
+        "date": "2026-12-21",
+        "text": "Vistra 与亚马逊披露长期供电安排。",
+        "source": "Vistra",
+        "url": "https://investor.vistracorp.com/sec-filings/all-sec-filings/content/0001140361-26-048913/ef20088225_8k.htm",
+        "anchor": "2026-12-21",
+        "targets": [
+          "usVST.N"
+        ],
+        "tone": 1
+      },
+      {
+        "date": "2026-12-21",
+        "text": "联合 X-energy 开展先进核电项目可行性评估。",
+        "source": "Vistra",
+        "url": "https://investor.vistracorp.com/news-events/news-releases/detail/348/vistra-amazon-and-x-energy-partner-to-advance-development-of-1-gigawatt-advanced-nuclear-project-in-pjm"
+      }
+    ]
+  },
+  {
+    "topic": "cloud",
+    "title": "云与软件 · 需求和资本开支",
+    "thesis": "云收入增长需同折旧和融资成本一起判断，进一步观察对电力和芯片投资的传导。",
+    "steps": [
+      {
+        "date": "2026-10-28",
+        "text": "微软季度云业务收入 639 亿美元，同比增长 30%。",
+        "source": "Microsoft",
+        "url": "https://www.microsoft.com/en-us/investor/earnings/fy-2027-q1/press-release-webcast",
+        "anchor": "2026-10-29",
+        "targets": [
+          "usMSFT.OQ"
+        ],
+        "tone": 1
+      },
+      {
+        "date": "2026-11-12",
+        "text": "服务中断使可靠性成为焦点。",
+        "source": "AP",
+        "url": "https://apnews.com/article/6376045281feb430c0b923e3a4b251c2",
+        "anchor": "2026-11-12",
+        "targets": [
+          "usMSFT.OQ"
+        ],
+        "tone": -1
+      },
+      {
+        "date": "2026-12-21",
+        "text": "亚马逊电力安排释放扩容线索，亦带来投资承诺。",
+        "source": "Vistra",
+        "url": "https://investor.vistracorp.com/sec-filings/all-sec-filings/content/0001140361-26-048913/ef20088225_8k.htm",
+        "anchor": "2026-12-21",
+        "targets": [
+          "usAMZN.OQ"
+        ],
+        "tone": 0
+      }
+    ]
+  }
+]
