@@ -100,7 +100,7 @@ class Research(TestCase):
         self.assertEqual(sum(x['weight'] for x in picks),15)
 
     def test_snapshot_freezes_and_skips_gap(self):
-        t=datetime.fromisoformat(DAYS[-7]+'T07:00:00+00:00')
+        t=datetime.fromisoformat(DAYS[-7]+'T02:00:00+00:00')
         pick=dict(s=SYMBOL,name='test',weight=5,score=80,price=120,confidence='中等',action='候选')
         self.row[DAYS[-7]]=(200,202,203,199,200)
         h=ledger([],t,[pick],self.px,[pick])
@@ -110,3 +110,18 @@ class Research(TestCase):
     def test_no_publish_with_missing_benchmark(self):
         with self.assertRaises(ValueError):
             verify(self.px,{},NOW,{})
+
+
+    def test_repeated_news_preserves_first_observation(self):
+        first=article('A','Launch: Model-X',2)
+        again=dict(first,title='LAUNCH model x',seen=NOW.isoformat(),source='B')
+        merged=merge_news([first],[again],NOW)
+        self.assertEqual(merged,[first])
+        self.assertFalse(clusters(merged))
+
+    def test_close_and_delay_at_each_exchange(self):
+        for m,hour in [('cn',7),('hk',8),('us',21)]:
+            instant=datetime(2026,12,23,hour,30,tzinfo=UTC)
+            with self.subTest(market=m):
+                self.assertEqual(cutoff(m,instant-timedelta(seconds=1)),'2026-12-22')
+                self.assertEqual(cutoff(m,instant),'2026-12-23')
