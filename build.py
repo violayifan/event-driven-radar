@@ -49,7 +49,9 @@ def ledger(history,now,chosen,px,stocks):
     history=[r for r in history if (now-datetime.fromisoformat(r['seen'])).days<62]
     local=now.astimezone(SG)
     key=local.date().isoformat()+(' PM' if local.hour>=12 else ' AM')
-    if not history or history[0]['key']!=key:
+    clock=local.strftime('%H:%M')
+    in_window='06:30'<=clock<'12:00' or clock>='17:30'
+    if in_window and not any(r['key']==key for r in history):
         picks=[{k:x[k] for k in ['s','name','weight','price','score','confidence']} for x in chosen]
         top=[dict(s=x['s'],score=x['score'],action=x['action']) for x in sorted(stocks,key=lambda z:-z['score'])[:6]]
         history.insert(0,dict(key=key,seen=now.isoformat(),picks=picks,top=top))
