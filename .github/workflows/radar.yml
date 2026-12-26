@@ -3,7 +3,10 @@ on:
   push:
     branches: [main]
   schedule:
-    - cron: '37 9,22 * * *'
+    - cron: '37 * * * 1-5'
+      timezone: 'Asia/Singapore'
+    - cron: '37 0,6,12,18 * * 0,6'
+      timezone: 'Asia/Singapore'
   workflow_dispatch:
 concurrency:
   group: radar-pages
