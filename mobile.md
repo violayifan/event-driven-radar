@@ -35,10 +35,10 @@
 
 ## 利多线索
 
+- 12-30 03:54 · 芯片与制造 · Foundry Robotics secures $40 million in debt financing to expand autonomous manufacturing
 - 12-30 03:46 · 加密资产 · U.S. Judge Blocks CFTC Approval Of Stock Perpetuals, Suspending Contracts At Coinbase, Kalshi
 - 12-30 03:11 · 加密资产 · Judge blocks U.S. approval of single-stock bets on Kalshi, Coinbase and Bitnomial
 - 12-30 02:46 · 具身智能 · Israeli military launches robotics branch, aims for 1mln drones
-- 12-30 02:30 · 具身智能 · New Partnership Develops Brain-Controlled Humanoid Robot
 
 ## 利空线索
 
