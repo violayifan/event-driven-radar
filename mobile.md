@@ -35,10 +35,10 @@
 
 ## 利多线索
 
+- 12-30 04:49 · 量子科技 · Rigetti Stock Soars After Major Quantum Computing Breakthrough in India
 - 12-30 04:20 · 具身智能 · Agility Robotics has over $300M in Digit orders while Tesla has yet to sell Optimus
 - 12-30 03:54 · 芯片与制造 · Foundry Robotics secures $40 million in debt financing to expand autonomous manufacturing
 - 12-30 03:46 · 加密资产 · U.S. Judge Blocks CFTC Approval Of Stock Perpetuals, Suspending Contracts At Coinbase, Kalshi
-- 12-30 03:11 · 加密资产 · Judge blocks U.S. approval of single-stock bets on Kalshi, Coinbase and Bitnomial
 
 ## 利空线索
 
