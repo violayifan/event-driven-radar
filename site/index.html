@@ -1,75 +1,201 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>事件雷达 · Event Driven Radar</title>
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#102d58">
+<title>事件驱动雷达 · 模拟组合</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f3f6fc;color:#112d53;font:14px/1.7 -apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft Yahei',sans-serif;font-variant-numeric:tabular-nums}header{background:#0d2957;color:white}main,nav,footer,.bar{max-width:1210px;width:93%;margin:auto}main{min-height:72vh;padding:24px 0 48px}.bar,.tools,.head{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.bar,.head{justify-content:space-between}.bar{padding:18px 0 10px}.brand{font-size:22px}.brand span{color:#99ceff;font-size:11px;letter-spacing:2px}nav{display:flex;overflow:auto;gap:25px}a,button{color:#1458b9;cursor:pointer;text-decoration:none;font-weight:600}button{background:none;padding:0;font:inherit;border:0}a:hover,button:hover{text-decoration:underline}nav a{color:#bfd5f4;padding:12px 0;white-space:nowrap;border-bottom:3px solid transparent;font-weight:500}nav .on{color:white;border-color:#96cfff}h1,h2,h3,p{margin:0}h1{font-size:25px}h2{font-size:18px}h3{font-size:15px}p{margin:6px 0;color:#49647f}small,footer{color:#546e8c;font-size:12px}header small,.hero small,.hero p{color:#d1e4ff}.section{margin:22px 0 10px}.hero,.box,.panel{border-radius:13px;background:white;border:1px solid #dce6f4;min-width:0}.hero,.box{padding:18px 21px}.hero{background:linear-gradient(115deg,#103574,#175cbd);color:white;margin-top:15px;border:0}.hero strong{font-size:29px;color:#c6e4ff}.grid,.split,.stats{display:grid;gap:13px}.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.split{grid-template-columns:1fr 2.7fr;align-items:start}.stats{grid-template-columns:repeat(auto-fit,minmax(104px,1fr));margin:12px 0}.stats b{display:block;font-size:16px}.tag{display:inline-block;padding:2px 8px;font-size:12px;border-radius:6px;background:#eaf1ff;color:#275799}.warn{background:#fff0dc;color:#934515}.up{color:#bf4725}.down{color:#008069}.big{font-size:27px;font-weight:640}.track{height:6px;background:#deeaff;border-radius:5px;margin:9px 0}.track i{display:block;background:#3677df;height:100%;border-radius:5px}.tools{gap:8px;margin:14px 0}select,input,.btn{font:inherit;padding:7px 10px;color:inherit;border:1px solid #cedcef;border-radius:8px;background:white;max-width:100%;min-width:0}.btn.on,.side .on{background:#1759b7;color:white}.side{display:grid;gap:6px}.side button{padding:13px;border-radius:9px;text-align:left}.panel{overflow:auto}table{border-collapse:collapse;white-space:nowrap;text-align:right;width:100%;font-size:13px}td,th{border-bottom:1px solid #e7eef8;padding:11px 13px}th{font-weight:500;background:#f8faff;color:#5b7290}tr:last-child td{border:0}td:first-child,th:first-child{text-align:left}tr:hover{background:#edf4ff}.hint,.win{padding:12px 15px;background:#e8f1ff;color:#234f89;border-radius:9px;margin:12px 0}.win{background:#f3f7fd;color:inherit}details{padding:10px 0;border-bottom:1px solid #e1eaf6}summary{cursor:pointer;font-weight:600}svg{display:block;width:100%;max-height:285px}svg text{font:12px sans-serif;fill:#536b8a}.step{padding:8px 0 12px 18px;border-left:2px solid #bed8ff;position:relative}.step:before{content:'';position:absolute;left:-6px;top:14px;width:10px;height:10px;border-radius:50%;background:#256ade}.box{overflow-wrap:anywhere}.stock{font-weight:650}dialog{position:fixed;inset:0 0 0 auto;margin:0;border:0;color:inherit;padding:23px;width:min(570px,100%);height:100dvh;max-height:100dvh;max-width:100%}dialog::backdrop{background:#0d224b70}.close{font-size:22px;background:#e9f2ff;float:right;width:35px;height:35px;border-radius:50%}footer{border-top:1px solid #dae4f0;padding:17px 0 35px}body:has(dialog[open]){overflow:hidden}
-@media(max-width:890px){.grid{grid-template-columns:1fr 1fr}.split{grid-template-columns:1fr}.side{display:flex;overflow:auto}.side button{flex:0 0 190px}}@media(max-width:600px){.grid{grid-template-columns:1fr;gap:9px}.box,.hero{padding:14px}.hero strong{font-size:24px}.stats{grid-template-columns:1fr 1fr}nav{gap:18px}.bar,.head{gap:4px}main{padding-top:16px}h1{font-size:22px}.big{font-size:22px}td,th{padding:9px}tr>*:first-child{position:sticky;left:0;background:white}dialog{padding:15px}}
-</style></head><body><header><div class="bar"><b class="brand">∿ 事件雷达　<span>EVENT DRIVEN RADAR</span></b><small id="stamp"></small></div><nav id="nav"></nav></header><main><div id="status"></div><div id="app">读取云端快照…</div></main><dialog id="sheet"><form method="dialog"><button class="close" aria-label="关闭">×</button></form><section id="inside"></section></dialog><footer class="head"><span>研究模拟 · 不下单 · 本币计价 · 市场反应不证明因果，历史回报不代表未来收益。</span><span><a href="https://github.com/violayifan/event-driven-radar">项目源码 ↗</a>　<a href="https://github.com/violayifan/event-driven-radar/actions">更新记录 ↗</a></span></footer><script>
+:root{--ink:#122b50;--muted:#526988;--line:#dce5f0;--blue:#1855bd;--good:#00745d;--bad:#b1333e;--soft:#edf4ff}
+*{box-sizing:border-box}body{margin:0;background:#f4f7fc;color:var(--ink);font:14px/1.6 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}h1,h2,h3,p{margin:0}button,select,input{font:inherit;color:inherit}button,a,select{cursor:pointer}button{border:0;background:transparent;padding:9px 15px;border-radius:7px;font-weight:600}button:hover{background:#e5edfb}button:disabled{cursor:progress;opacity:.65}a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline}select,input{background:white;border:1px solid #cbd8e9;border-radius:7px;padding:9px 12px;max-width:100%;min-height:42px}button:focus-visible,a:focus-visible{outline:3px solid #83b8fa;outline-offset:2px}.wrap{width:min(1160px,94%);margin:auto}.flex,header .wrap,.heading,.line,.actions,.group,.pills,.brand,nav,.tags,.row{display:flex;align-items:center;gap:12px}.line,header .wrap,.heading,.row{justify-content:space-between}.group,.actions,.tags,.line,.heading{flex-wrap:wrap}header{background:#102d58;color:#fff}header .wrap{min-height:74px}.brand{gap:10px}.brand svg{width:36px;height:36px}.brand b{font-size:18px;letter-spacing:1px}.brand small{display:block;letter-spacing:2px;font-size:10px;color:#aac8f2}nav{gap:4px}header button{color:#c8dbf6}header button.on,header button:hover{background:#254c81;color:white}.reload{border:1px solid #6788b4;color:white;min-width:90px}.status{font-size:12px;text-align:right;color:#c7dbf9}.heading{margin:26px 0 19px}.heading h1{font-size:26px;letter-spacing:.4px}.muted,small,footer{color:var(--muted)}small{font-size:12px}h2{font-size:17px}h3{font-size:15px}.pills{background:#e6eef9;gap:2px;border-radius:9px;padding:4px}.pills button{padding:7px 14px;color:#486481}.pills .on{background:white;color:var(--blue);box-shadow:0 1px 4px #243b6418}.panel,.modes button{background:#fff;border:1px solid var(--line);border-radius:13px}.panel{padding:21px;min-width:0;margin-bottom:16px}.modes,.twocol,.main,.summary{display:grid;gap:16px;grid-template-columns:repeat(3,minmax(0,1fr))}.modes{margin-bottom:16px}.modes button{padding:16px 19px;text-align:left;border:1px solid #cfdcec;display:flex;justify-content:space-between;align-items:center}.modes button.on{background:#e7f0ff;box-shadow:inset 0 0 0 1px var(--blue);border-color:var(--blue);color:#164ba4}.modes b{font-size:22px}.main{grid-template-columns:minmax(0,1.9fr) minmax(305px,1fr)}.twocol{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}.summary{grid-template-columns:repeat(4,1fr);gap:8px;margin:17px 0}.summary b{display:block;font-size:22px;line-height:1.55}.summary>div+div{border-left:1px solid var(--line);padding-left:16px}.chart{height:180px;position:relative}.chart svg{height:100%;width:100%;display:block;overflow:visible}.axis{font-size:12px;color:var(--muted);display:flex;justify-content:space-between}.row{padding:13px 0;border-top:1px solid var(--line);gap:8px}.row:first-of-type{margin-top:14px}.row small,.name small{display:block}.right{text-align:right}.good,.up{color:var(--good)}.bad,.down{color:var(--bad)}.tag{background:var(--soft);border-radius:5px;color:#2a5795;display:inline-block;font-size:12px;font-weight:550;padding:2px 7px}.tag.up{background:#e2f5ef;color:var(--good)}.tag.down{background:#fff0f1;color:var(--bad)}.tags{gap:5px}.tags button{border:0;padding:3px 7px}.quiet{color:var(--muted);text-align:center;padding:30px 8px}.empty{display:flex;align-items:center;gap:13px;margin-top:14px;padding:20px;border-radius:9px;background:#f4f8fe}.empty svg{width:32px;height:32px;flex-shrink:0;color:#3872bc}.empty small{display:block;margin-top:2px}.rule{margin:16px 0;border:0;border-top:1px solid var(--line)}.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;margin-top:14px;font-size:13px}td,th{padding:13px 10px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--line)}td:first-child,th:first-child{text-align:left}th{color:var(--muted);font-weight:550;background:#f6f9fe}tbody tr:last-child td{border:none}.name{text-align:left}article{padding:16px 0;border-bottom:1px solid var(--line)}article:last-child{border:none;padding-bottom:2px}article a{display:block;color:var(--ink);font-weight:600;line-height:1.55;font-size:15px;margin:7px 0 9px;overflow-wrap:anywhere}article small{font-size:12px}article small+small{flex-shrink:0}.state{padding:10px 14px;margin:14px 0;background:#fff3db;color:#835003;border:1px solid #f4d59a;border-radius:8px}.link{color:var(--blue);padding:5px 0}.link:hover{background:transparent;text-decoration:underline}.actions{gap:8px}.headlink{display:flex;justify-content:space-between;gap:10px;align-items:center}.headlink>.count{font-size:13px}.count{color:var(--muted);font-weight:500}.feed{border-top:3px solid #6381aa}.positive{border-top-color:#178670}.negative{border-top-color:#c74350}.foot{padding:3px 0 25px;font-size:12px}.tip{position:absolute;top:5%;left:14%;right:6%;text-align:center;color:var(--muted);pointer-events:none}.tip b{font-size:16px;color:var(--ink);display:block}.loading{padding:67px 0}.bullet{display:inline-block;width:8px;height:8px;border-radius:50%;background:currentColor;margin-right:6px}details summary{cursor:pointer}.mini{font-size:12px;line-height:1.55}.balance{height:5px;border-radius:5px;display:flex;overflow:hidden;background:#e5ebf4;margin:8px 0}.balance span:first-child{background:#2965cc}.balance span+span{background:#b45371}.signal{margin-top:12px;border-radius:8px;background:var(--soft);padding:14px 16px}.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}.filters input{min-width:145px;flex:1}.newslist .panel{margin-bottom:16px}.label{letter-spacing:.5px;font-weight:600;color:#466791}.sector{border-top:1px solid var(--line);margin-top:15px;padding-top:15px}.sector .line{margin-top:6px}.sector .line b{font-size:18px}.stale{color:#ffdb92}strong{font-weight:650}
+@media(max-width:860px){.wrap{width:94%}.main{grid-template-columns:1fr;gap:0}.status{display:none}.panel{padding:16px}.brand b{font-size:16px}.modes button{padding:12px}.summary b{font-size:20px}nav button{padding:9px}.modes b{font-size:19px}}
+.jump{display:none}@media(max-width:650px){.jump{display:flex;justify-content:space-around;margin-bottom:12px;background:white;border:1px solid var(--line);border-radius:8px}.jump button{padding:9px;color:var(--blue)}.wrap{width:93%}header .wrap{padding:13px 0 0;flex-wrap:wrap;gap:10px}nav{width:100%;order:3;gap:0}nav button{flex:1;padding:12px 0;border-radius:0;border-bottom:3px solid transparent}nav button.on{background:transparent;border-color:#86c0ff}.heading{margin:18px 0 14px;gap:11px}.heading h1{font-size:22px}.pills{width:100%}.pills button{flex:1;padding:8px 4px;white-space:nowrap}.modes{gap:6px;margin-bottom:12px}.modes button{display:block;padding:10px;text-align:center}.modes b{display:block;font-size:18px}.summary{grid-template-columns:repeat(2,1fr);row-gap:12px}.summary>div:nth-child(3){border:none;padding-left:0}.twocol{display:block}.chart{height:154px}.panel{padding:15px;margin-bottom:12px}.foot .line{gap:6px}.filters select{max-width:48%;flex:1}.filters input{min-width:65%}.filters{gap:6px}.brand svg{width:31px;height:31px}.tag{font-size:11px}.line{gap:6px}.row{padding:10px 0}.scroll table,.scroll thead,.scroll tbody,.scroll tr,.scroll td{display:block}.scroll thead{display:none}.scroll tr{border-top:1px solid var(--line);padding:10px 0}.scroll td{display:flex;text-align:right;justify-content:space-between;white-space:normal;border:none;padding:3px 0;gap:10px}.scroll td:before{content:attr(data-k);color:var(--muted);flex-shrink:0}.name{text-align:right}.reload{padding:8px 11px}.empty{padding:16px 13px}.tip{font-size:12px}.headlink{flex-wrap:wrap}.filters button{padding:8px}}
+</style>
+</head><body>
+<header><div class="wrap">
+<div class="brand"><svg viewBox="0 0 44 44" aria-hidden="true" fill="none" stroke="#9ec9ff" stroke-width="1.6"><circle cx="22" cy="22" r="19"/><circle cx="22" cy="22" r="11" stroke-dasharray="12 4"/><path d="M22 22 38 6" stroke="#fff" stroke-width="2.4"/><circle cx="22" cy="22" r="3" fill="#fff"/><circle cx="10" cy="29" r="2.6" fill="#75e8cf"/></svg><div><b>事件驱动雷达</b><small>EVENT DRIVEN RADAR</small></div></div>
+<nav aria-label="主导航"><button data-page="portfolio">模拟组合</button><button data-page="ledger">调仓记录</button><button data-page="news">新闻看板</button></nav>
+<div class="actions"><div id="status" class="status" aria-live="polite">正在连接</div><button id="refresh" class="reload">↻ 刷新</button></div>
+</div></header>
+<div class="wrap"><div id="alert" class="state" role="status" hidden></div><main id="app"><p class="loading">正在读取最新发布的模拟账本…</p></main>
+<footer class="foot"><div class="line"><span id="stamp"></span><a href="https://github.com/violayifan/event-driven-radar/actions/workflows/radar.yml" target="_blank" rel="noopener">更新任务 · 手动运行 ↗</a></div><p>页面每分钟检查一次，云端计划每 5 分钟采集，可能延迟。模拟调仓按当地收盘生成，下一开盘的成交在日线完成后确认。时间均为新加坡时间，行情日期按当地市场。</p><p>行业篮子和空头使用价格代理，未计借券、资金费及基差。仅供模拟跟踪，无实盘下单。</p></footer></div>
+<script>
 'use strict';
-const $=id=>document.getElementById(id),esc=x=>String(x??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const fmt=x=>new Date(Date.parse(x)+28800000).toISOString().slice(0,16).replace('T',' '),num=x=>Number.isFinite(x)?x.toFixed(2):'—';
-const pc=(x,u='%')=>x==null?'—':'<span class="'+(x>0?'up':'down')+'">'+(x>0?'+':'')+num(x)+u+'</span>',pp=x=>pc(x,' pp');
-const tag=(t,w=false)=>'<span class="tag '+(w?'warn':'')+'">'+esc(t)+'</span>',badge=s=>tag(s.action,['等回调','回避','高波动'].includes(s.action));
-const link=x=>x&&x.url?.startsWith('https://')?'<a target="_blank" rel="noopener noreferrer" href="'+esc(x.url)+'">'+esc(x.title||x.text||x.source)+' ↗</a>':'';
-const head=(a,b='')=>'<div class="head"><h1>'+a+'</h1><small>'+b+'</small></div>',sec=(a,b='')=>'<div class="head section"><h2>'+a+'</h2><small>'+b+'</small></div>';
-const info=t=>'<div class="hint">'+t+'</div>',box=t=>'<div class="box">'+t+'</div>',grid=a=>'<div class="grid">'+a.join('')+'</div>',empty='<p>暂无完整样本</p>';
-const stats=obj=>'<div class="stats">'+Object.entries(obj).map(([k,v])=>'<div><small>'+k+'</small><b>'+v+'</b></div>').join('')+'</div>';
-const table=(heads,rs)=>rs.length?'<div class="panel"><table><thead><tr>'+heads.map(k=>'<th>'+k+'</th>').join('')+'</tr></thead><tbody>'+rs.map(row=>'<tr>'+row.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>':empty;
-const opt=(id,list,placeholder='')=>'<select aria-label="'+id+'" id="'+id+'">'+(placeholder?'<option value="">'+placeholder+'</option>':'')+Object.entries(list).map(([k,v])=>'<option value="'+k+'" '+(ui[id]===k?'selected':'')+'>'+v+'</option>').join('')+'</select>';
-const btn=(id,t,v,cl='btn')=>'<button class="'+cl+(String(ui[id])===String(v)?' on':'')+'" data-k="'+id+'" data-v="'+esc(v)+'">'+t+'</button>',stock=s=>btn('stock',esc(s.name),s.s,'stock');
-const pages={today:'今日组合',heat:'热点回放',events:'事件复盘',news:'新闻雷达',ledger:'信号账本',annual:'年度研究',rules:'研究方法'};
-let D,N,L,A,S,M,T,stale;const ui={m:'',t:'',sort:'score',q:'',action:'',tone:'',day:'',group:'',story:0,auto:'0',limit:36};
-const filter=(m=true)=>(m?opt('m',M,'全部市场'):'')+opt('t',T,'全部主题');
-function plot(a,b,dates){if(a.length<2)return empty;const hi=Math.max(0,...a,...b),lo=Math.min(0,...a,...b),x=i=>56+i*520/(a.length-1),y=v=>18+(hi-v)*155/(hi-lo||1);const line=(r,color)=>'<polyline fill="none" stroke="'+color+'" stroke-width="2.6" stroke-linejoin="round" points="'+r.map((v,i)=>x(i)+','+y(v)).join(' ')+'"/>';return '<svg viewBox="0 0 600 205">'+[...new Set([hi,0,lo])].map(v=>'<path d="M56 '+y(v)+'H577" stroke="#d5e2f5"/><text x="1" y="'+(y(v)+4)+'">'+v.toFixed(1)+'%</text>').join('')+line(b,'#a6afc1')+line(a,'#2164cf')+a.map((v,i)=>'<circle r="3" fill="#2164cf" cx="'+x(i)+'" cy="'+y(v)+'"><title>'+dates[i]+' · '+num(v)+'% / '+num(b[i])+'%</title></circle>').join('')+[...new Set([0,Math.floor(a.length/2),a.length-1])].map(i=>'<text text-anchor="middle" x="'+x(i)+'" y="196">'+dates[i].slice(5)+'</text>').join('')+'</svg><small>蓝线 · 标的或组合　灰线 · 当地基准　/　累计回报</small>'}
-function today(){const picks=D.stocks.filter(x=>x.weight),top=D.stocks.filter(x=>x.sim&&!x.watch).sort((a,b)=>b.score-a.score).slice(0,3);return head('收盘后的事件清单','日线研究 · 新加坡时间 · '+D.stocks.length+' 只股票')+'<div class="hero"><small>最新筛选 · 五日模拟候选 · 正式记录见信号账本</small><div class="head"><strong>'+(stale?'历史快照，请核对日期':picks.length?picks.map(x=>x.name+' '+x.weight+'%').join('　'):'保持现金，等待确认')+'</strong>'+tag('现金 '+(100-picks.length*5)+'%')+'</div><p>'+(picks.length?'开盘跳空绝对值超过 3% 跳过该笔，留作现金。':'没有同时通过催化、经营、量价和回撤门槛的标的。观察名单不计入持仓。')+'</p></div>'+sec('市场环境','红涨绿跌 · 广度限研究池')+grid(Object.values(D.markets).map(x=>box('<div class="head"><b>'+x.label+' · '+x.bench+'</b>'+tag(x.regime,x.regime!=='偏强')+'</div><div class="head"><span class="big">'+pc(x.d5)+'</span><small>'+x.date+' · 近 5 日</small></div><div class="track"><i style="width:'+x.breadth+'%"></i></div><div class="head"><small>'+x.provider+' · '+num(x.breadth)+'% 站上 MA20</small><small>20 日 '+pc(x.d20)+'</small></div>')))+sec('优先复核','点击股票查看风险与收益情景')+grid(top.map(s=>box('<div class="head"><h2>'+stock(s)+'</h2>'+badge(s)+'</div><small>'+s.ticker+' · '+T[s.topic]+' · '+s.score+' 分</small><p>'+s.why.slice(0,2).join('，')+'</p><div class="head"><small>均线偏离 '+pc(s.gap)+'</small><small>历史压力 '+(s.sim.n>=5?pc(s.sim.stress):'样本不足')+'</small></div>')))+sec('三地股票池','证据分衡量条件满足程度，不是预测胜率')+'<div class="tools">'+filter()+opt('action',Object.fromEntries([...new Set(D.stocks.map(s=>s.action))].map(x=>[x,x])),'全部结论')+opt('sort',{score:'证据分 ↓',rel:'五日超额 ↓',d5:'五日涨幅 ↓',gap:'均线偏离 ↓',room:'距前高 ↓',mdd:'回撤最深'})+'<input id="q" type="search" placeholder="输入名称或代码" value="'+esc(ui.q)+'">'+btn('clear','重置','')+'</div><div id="rows">'+stockTable()+'</div><p>距前高是回到近 20 日最高收盘的距离，创新高时为零。超额以百分点（pp）计。</p>'}
-function stockTable(){const rank=s=>s[ui.sort]==null?-Infinity:s[ui.sort]*(ui.sort==='mdd'?-1:1);const list=D.stocks.filter(s=>(!ui.m||s.m===ui.m)&&(!ui.t||s.topic===ui.t)&&(!ui.action||ui.action===s.action)&&(s.name+s.s+s.ticker+s.role).toLowerCase().includes(ui.q.trim().toLowerCase())).sort((a,b)=>rank(b)-rank(a));return table(['标的 · '+list.length,'主题','结论','证据分','置信度','收盘','5 日','超额','偏离 MA20','距前高','20 日回撤','风险'],list.map(s=>[stock(s)+'<br><small>'+M[s.m]+' · '+s.ticker+'</small>',T[s.topic],badge(s),s.score,s.confidence||'—',s.price??'—',pc(s.d5),pp(s.rel),pc(s.gap),pc(s.room),pc(s.mdd),s.risk||'—']))}
-function dist(a){return !a?.n?empty:stats({'净收益中位':pc(a.median),'25% 分位':pc(a.low),'75% 分位':pc(a.high),'压力情景':pc(a.stress)})+'<small>正收益 '+a.wins+' / '+a.n+'（'+num(a.hit)+'%），Wilson 95% 参考区间 '+a.interval.map(x=>num(x)+'%').join(' – ')+'。样本相关时区间可能偏窄。</small>'}
-function newsLine(x){return '<div class="win">'+link(x)+'<br><small>'+esc(x.source)+' · '+fmt(x.published)+'</small></div>'}
-function detail(s){let a=s.sim,f=s.facts; $('inside').innerHTML=head(s.name+' '+badge(s))+'<small>'+M[s.m]+' · '+s.ticker+' · '+s.role+' · '+D.markets[s.m].date+' · '+s.provider+'</small>'+info(s.why.join(' · '))+(!a?'':stats({'收盘':s.price,'均线':num(s.ma),'量比':num(s.volume)+'×','五日超额':pp(s.rel),'单日':pc(s.d1),'近20日':pc(s.d20),'均线偏离':pc(s.gap),'最大回撤':pc(s.mdd)})+sec('还有多少空间')+'<p>回到 20 日最高收盘 '+s.high+' 需 '+pc(s.room)+'。回到当前均线对应 '+pc(100*(s.ma/s.price-1))+'。两者均为静态参照。</p><div class="win"><b>历史强势日 → 次开持五日</b>'+(a.n>=5?dist(a):'<p>仅 '+a.n+' 个完整样本，暂不估算。</p>')+'<p>站上均线、五日跑赢的历史样本。压力取五日内最差相对成本收盘净收益的第 10 百分位。与年度训练分开。</p></div>'+sec('催化与情绪',s.recent+' 条近 72 小时命中')+'<p>'+D.topics[s.topic][1]+'</p>'+link(s.clue)+'<p>标题初筛 · 催化 '+s.positive+'，风险 '+s.negative+'。情绪代理结合超额与量比。</p>'+sec('证据分 '+s.score+' / 100',s.confidence+'置信度')+stats({'催化 /30':s.parts.event,'经营 /20':s.parts.financial,'强度 /20':s.parts.strength,'量价 /10':s.parts.flow,'环境 /10':s.parts.macro,'样本 /10':s.parts.sample})+'<p>重新评估需出现公司催化、站上均线但偏离不足 10%、五日跑赢且涨幅低于 12%，并通过其余风控。</p>')+sec('基本面 · TTM',f?'截至 '+f.date:'缺失')+(f?stats({['营业收入 · 百万 '+f.currency]:num(f.revenue),'经营利润率':pc(f.margin),'净利率':pc(f.netMargin)})+'<small>财务读取于 '+fmt(f.seen)+'。净利润可能受重估影响。</small>':'')+'<p>'+link({url:'https://finance.yahoo.com/quote/'+s.ticker+'/financials/',title:'财务数据'})+'</p>'+N.filter(x=>x.hits.includes(s.s)).slice(0,5).map(newsLine).join('');$('sheet').showModal();$('sheet').scrollTop=0}
-function heat(){const days=[...new Set(D.baskets.flatMap(x=>x.history.map(r=>r[0])))].sort().reverse();ui.day=ui.day||days[0];const list=D.baskets.filter(x=>(!ui.m||x.m===ui.m)&&(!ui.t||x.topic===ui.t)).map(x=>({...x,k:x.m+x.topic,h:x.history.filter(r=>r[0]<=ui.day)})).filter(x=>x.h.length).sort((a,b)=>b.h.at(-1)[2]-a.h.at(-1)[2]);const a=list.find(x=>x.k===ui.group)||list[0],v=a?.h.at(-1);return head('两个月的热点轮动','当前固定股票池事后重建 · 不代表当日推荐')+'<div class="tools">'+filter()+opt('day',Object.fromEntries(days.map(d=>[d,d])))+btn('day','最新','')+'</div>'+(a?box('<div class="head"><h2>'+M[a.m]+' / '+T[a.topic]+'</h2><small>'+a.h[0][0]+' 至 '+v[0]+' · 初始等权持有</small></div><p>'+a.members.map(s=>stock(S[s])).join('　')+(a.members.length===1?'　单只映射，不能代表行业':'')+'</p><div class="split"><div>'+stats({'累计回报':pc(v[4]),[D.markets[a.m].bench]:pc(v[5]),'5 日':pc(v[1]),'5 日超额':pp(v[2])})+'<p>'+D.topics[a.topic][1]+'</p></div><div>'+plot(a.h.map(r=>r[4]),a.h.map(r=>r[5]),a.h.map(r=>r[0]))+'</div></div>')+sec('主题组合排行','选主题切换曲线 · 各市场使用所选日期或之前最后完整窗口')+table(['主题','市场','截止','5 日','5 日超额','跑赢数','区间累计','区间基准'],list.map(x=>{let r=x.h.at(-1);return [btn('group',T[x.topic],x.k),M[x.m],r[0],pc(r[1]),pp(r[2]),r[3]+' / '+x.members.length,pc(r[4]),pc(r[5])]}))+'<p>区间起点为各组合首个可计算五日回报的交易日，可能不同。五日回报按五日前等权。</p>':empty)}
-function win(w){let title=M[w.m]+' · '+w.members.map(s=>S[s].name).join(' / '),o=w.onset,t=w.trade;if(w.note)return info(title+' · '+w.note);return '<div class="win"><div class="head"><b>'+title+'</b><small>观察日 '+w.date+'</small></div>'+stats({'事前 5 日':pc(w.prior),'首日':pc(w.d0),'首日超额':pp(w.excess),'次开持五日':t?pc(t.net):tag(w.outcome)})+(o?'量价启动 '+o.date+' · '+(o.lag<0?'提前 '+(-o.lag)+' 日':o.lag?'滞后 '+o.lag+' 日':'同步')+' · 超额 '+pp(o.excess)+' · 量比 '+num(o.volume)+'×':'窗口内未见放量启动')+'<details><summary>行情路径和可参与收益</summary>'+plot(w.path,w.benchmark,w.days)+'<p>前收至最新 '+pc(w.toDate)+'，图示最大回撤 '+pc(w.mdd)+'，观察日基准近五日 '+pc(w.macro)+'</p>'+(t?'<p>'+t.start+' 开盘至 '+t.end+' 收盘，扣成本后超额 '+pp(t.excess)+'，持有期最差收盘净收益 '+pc(t.adverse)+'</p>':'')+'</details></div>'}
-const tone=t=>tag(t>0?'催化线索':t<0?'风险线索':'未定性',t<0);
-function events(){const list=D.stories.map((x,i)=>({...x,i})).filter(x=>!ui.t||x.topic===ui.t),a=list.find(x=>x.i==ui.story)||list[0],g=D.signals.filter(x=>!ui.t||S[x.symbol].topic===ui.t);return head('从线索到价格启动','最早可查节点 · 观察前后关系，不断言单一因果')+'<div class="tools">'+filter(false)+btn('auto','人工复盘 '+list.length,0)+btn('auto','自动聚合 '+g.length,1)+'</div>'+(ui.auto==='1'?info('同股同方向 72 小时至少两个来源，系统实际观测后首个开盘对齐。转载可能重复。')+(g.map(x=>box(stock(S[x.symbol])+' '+tone(x.tone)+' · '+fmt(x.seen)+x.links.map(newsLine).join('')+(x.window?win(x.window):'等下一交易日'))).join('')||empty):'<details class="box"><summary>追高有用吗？全部人工窗口的次开五日对照</summary><p>剔除明确负面、缺价、未到期及一字板样本，事件可能重叠，事后选取。</p><b>首日涨幅 ≥ 7%</b>'+dist(D.study.hot)+'<hr><b>首日涨幅 &lt; 7%</b>'+dist(D.study.normal)+'</details><div class="split section"><div class="side">'+list.map(s=>btn('story',s.title,s.i,'row')).join('')+'</div>'+box('<h2>'+a.title+'</h2><p>'+a.thesis+'</p>'+info('启动为观察日前五至后十个交易日内，首次同时满足单日超额 ≥3 pp、至少半数上涨、相对前五日中位量比 ≥1.2 倍。')+a.steps.map(x=>'<div class="step"><div class="head"><b>'+x.date+'</b>'+link({url:x.url,title:x.source})+'</div><p>'+x.text+'</p>'+x.windows.map(win).join('')+'</div>').join(''))+'</div>')}
-function news(){let list=N.filter(n=>(!ui.m||n.hits.some(s=>S[s]?.m===ui.m))&&(!ui.t||n.topic===ui.t)&&(!ui.tone||String(n.tone)===ui.tone));return head('新闻雷达',D.feeds+' / 16 路 · '+N.length+' 条归档')+'<div class="tools">'+filter()+opt('tone',{'1':'催化线索','-1':'风险线索','0':'未定性'},'全部方向')+list.length+' 条</div>'+info('按标题匹配，可能误判事件方向或公司角色。市场筛选只展示命中公司名的新闻。请点原文核验。')+grid(list.slice(0,+ui.limit).map(x=>box('<div class="head">'+T[x.topic]+tone(x.tone)+'</div>'+newsLine(x)+x.hits.map(s=>stock(S[s])).join('　')+'<p><small>首次观测 '+fmt(x.seen)+'</small></p>')))+(list.length>ui.limit?btn('limit','再看 36 条',+ui.limit+36):'')}
-function ledger(){return head('发布后跟踪','不回填历史推荐')+info('按新加坡时间在 06:30 至 12:00 前、17:30 至次日零点前各冻结首个成功版本。其余刷新继续结算，保留原始推荐。每版独立模拟，假定下一本地开盘入场、第五个交易日收盘退出。按本币收益加权，不计汇率、利息。不可跨版相加。')+L.map(x=>box(sec(fmt(x.seen)+' 版',x.net==null?'待结算':'净收益 '+pc(x.net))+'现金 '+(100-x.picks.length*5)+'%'+(x.picks.length?table(['标的','权重','分数','状态','入场','到期','净回报'],x.picks.map(y=>[y.name,y.weight+'%',y.score,y.result.state,y.result.start||'—',y.result.end||'—',pc(y.result.net)])):' · 无合格标的')+'<details><summary>当期证据分前列</summary>'+x.top.map(y=>S[y.s].name+' '+y.score+' · '+y.action).join('　/　')+'</details>')).join('')}
-function annual(){return head('年度研究 · 按时间验证','2026-12-26 首轮研究快照 · 不用于提高仓位')+info('训练期 2025-10-26 至 2026-10-25，验证期 2026-10-26 至 2026-12-26。近期案例已看过，属于回顾性检查。验证期不参与分组频率估计。')+grid([box('训练期 · 184 个窗口<div class="big">'+pp(-1.7243)+'</div>五日净超额中位数 · 66 个跑赢基准'),box('回顾性验证 · 32 个窗口<div class="big">'+pp(-.51249)+'</div>五日净超额中位数 · 14 个跑赢基准'),box('前瞻跟踪<h2>从首次发布开始</h2><a href="#ledger">查看独立信号账本 →</a>')])+sec('跑赢基准的概率','Brier 损失越低越好')+box(stats({'方向与热度分组':'0.2614','训练期均值基线':'0.2523','基准跑赢率':'35.87%'})+'<p>分组没有改善预测，暂不使用这些频率上调仓位。美、港、A 股训练窗口分别为 111、54、19 个，验证为 15、14、3 个。A 股样本尤其稀少。</p>')+sec('研究设计与偏差')+box('<p>8 个主题 × 14 个月 × 2 种语言。按月回查 Google News，匹配公司、事件，去重后隔离同股持有期。取新闻当地日期后的首个交易日收盘判定强度，再下一开盘模拟买入，五日后按第五日收盘结算，跨期和缺价窗口剔除。正负面均按做多计算，不能视作推荐组合回测。</p><p>单日涨幅 ≥7%、五日涨幅 ≥12% 或高于均线 ≥10% 归入过热。其余站上均线且当日跑赢归入温和，余下为未确认。按新闻方向与这三组估计跑赢率，用训练均值作十条等效样本的先验。历史搜索排序、误匹配、幸存者偏差和跨股相关性限制结论。</p>')}
-function rules(){return head('口径与边界')+[['数据与时点','新加坡时间周一至周五每小时第 37 分钟刷新，周六、日为 00:37、06:37、12:37、18:37。工作日超过 2 小时、周末超过 12 小时未刷新会提示过期。新闻和评分随每版更新，行情只使用已完成日线。常规收盘后至少 30 分钟纳入。优先腾讯证券前复权，备用 Yahoo 调整日线与新浪沪深 300，复权可能修订。财务取 Yahoo 最近 TTM，不能回填历史。Google News 每个主题每种语言最多保留七家来源，重复标题去重，同股同向五天内不重复触发。'],['组合与基准','美股对 SPY，港股对恒指，A 股对沪深 300。大盘站上 MA20 且池内广度至少 55% 偏强，大盘低于均线且广度不足 45% 偏弱，其他分化。该代理没有纳入汇率与利率。腾讯、中国电信、格尔软件和 ST 科蓝仅观察。'],['历史与空间','事件窗口从观察日前收至后十日，事前五日取前六日收盘至前收。个股情景用近约半年收盘站上 MA20、近五日跑赢当地基准的非重叠五日持仓。压力取相对入场最差收盘净收益的第十百分位。均线和前高只作距离参考。'],['规则分与风控','七日内人工公司催化 30 分，72 小时同向多来源 22 分，普通线索 10 分，取最高。经营利润率至少 10% 得 20 分，正值不足 10% 得 12 分。均线上方、五日跑赢、量比 0.7 至 2 且收涨、强势样本至少五次且中位收益为正各 10 分。环境偏强 10 分，分化 5 分。通过所有条件且有人工催化为较强置信度，未按真实胜率校准。'],['模拟执行','至少 70 分且公司催化、正经营利润率、正相对强度、历史样本达标。负面、弱市、过热、量比 ≥3、20 日回撤 ≥15%、日收益均方根 ≥5% 或压力损失 ≥10% 均拦截。每主题最多一只，最多三只各 5%。新信号跳空绝对值超过 3% 跳过，历史事件不设该过滤。假定往返扣 0.40 个百分点，不假设一字板成交，未模拟排队或盘中止损。']].map(([a,b])=>sec(a)+box(b)).join('')+info('<a href="data.json">研究快照</a>　<a href="news.json">新闻索引</a>　<a href="history.json">信号账本</a>')}
-function render(){const k=Object.hasOwn(pages,location.hash.slice(1))?location.hash.slice(1):'today';$('nav').innerHTML=Object.entries(pages).map(([i,t])=>'<a class="'+(i===k?'on':'')+'" href="#'+i+'">'+t+'</a>').join('');$('app').innerHTML=({today,heat,events,news,ledger,annual,rules})[k]()}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;const {k,v}=b.dataset;if(k==='stock')return detail(S[v]);if(k==='clear')Object.assign(ui,{m:'',t:'',q:'',action:'',sort:'score'});else ui[k]=v;render()});
-document.addEventListener('change',e=>{if(e.target.tagName==='SELECT'){ui[e.target.id]=e.target.value;ui.limit=36;ui.group='';render()}});document.addEventListener('input',e=>{if(e.target.id==='q'){ui.q=e.target.value;$('rows').innerHTML=stockTable()}});window.onhashchange=()=>{if(D){render();scrollTo(0,0)}};
-const HOUR=3600000;
-function weekend(ms){return [0,6].includes(new Date(ms+8*HOUR).getUTCDay())}
-function nextRun(ms){
-  let slot=Math.floor(ms/HOUR)*HOUR+37*60000;
-  if(slot<=ms)slot+=HOUR;
-  while(weekend(slot)&&new Date(slot+8*HOUR).getUTCHours()%6!==0)slot+=HOUR;
-  return slot;
+const $=id=>document.getElementById(id), M={all:'全市场',cn:'A 股',hk:'港股',us:'美股'}, B={joint:'多空组合',long:'只多',short:'只空'};
+let D,busy=false,last='',limit=12,checkError='';
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const link=u=>/^https:\/\/(news\.google\.com|data\.eastmoney\.com)\//.test(u)?esc(u):null;
+const pct=(v,plus=false)=>(plus&&v>0?'+':'')+(v*100).toFixed(2)+'%';
+const tone=v=>v>0?'up':v<0?'down':'';
+const num=(v,n=2)=>v==null?'—':Number(v).toFixed(n);
+const sg=d=>new Date(Date.parse(d)+28800000).toISOString().slice(0,16).replace('T',' ');
+const total=v=>v.reduce((a,b)=>a+b,0);
+const markets=m=>m==='all'?['cn','hk','us']:[m];
+const date=d=>d.slice(5);
+const btn=(key,k,label,active=false)=>'<button data-'+key+'="'+esc(k)+'" class="'+(active?'on':'')+'" aria-pressed="'+active+'">'+label+'</button>';
+const pill=(map,key,v)=>'<div class="pills">'+Object.entries(map).map(([k,a])=>btn(key,k,a,k===v)).join('')+'</div>';
+function state(){
+ const [p,q]=location.hash.slice(1).split('?'),s=new URLSearchParams(q);
+ const valid=(k,x,f)=>Object.hasOwn(x,s.get(k))?s.get(k):f;
+ return {page:['portfolio','ledger','news'].includes(p)?p:'portfolio',mode:valid('mode',B,'joint'),market:valid('market',M,'all'),
+ topic:valid('topic',D.topics,''),stock:valid('stock',D.stocks,''),q:(s.get('q')||'').slice(0,90)};
 }
-function updateClock(){
-  const now=Date.now(),limit=weekend(now)?12:2;
-  const wasStale=stale;
-  stale=now-Date.parse(D.asof)>limit*HOUR;
-  $('stamp').textContent='新加坡时间 · 最近成功更新 '+fmt(D.asof)+'　/　下次计划 '+fmt(new Date(nextRun(now)).toISOString());
-  const dates=Object.values(D.markets).map(x=>x.label+' '+x.date).join('　');
-  const missing=D.stocks.filter(s=>!s.sim).length;
-  const coverage='新闻检索 '+D.feeds+'/16 路 · 财务 '+D.facts+'/48 家 · 沿用旧值 '+D.cached.length+' 家 · 日线不完整 '+missing+' 只';
-  $('status').innerHTML=(stale?'<div class="tag warn" role="alert">超过 '+limit+' 小时未成功更新，暂停参考 · <a href="https://github.com/violayifan/event-driven-radar/actions">查看运行记录 ↗</a></div>':'')+info('<div class="head"><b>行情收盘日　'+dates+'</b><small>'+coverage+'</small></div><small>新闻与筛选更新于 '+fmt(D.asof)+' SGT　·　模拟账本最近留档 '+(L.length?fmt(L[0].seen):'暂未留档')+'</small>');
-  if(wasStale!==undefined&&wasStale!==stale)render();
+function set(p,replace=false){
+ let a={...state(),...p},page=a.page;delete a.page;
+ Object.keys(a).forEach(k=>{if(!a[k])delete a[k]});
+ const h='#'+page+'?'+new URLSearchParams(a);
+ if(replace){history.replaceState(null,'',h);render()}else if(h!==location.hash){location.hash=h}else render()
 }
-async function fetchJSON(name){
-  const response=await fetch('./'+name+'.json',{cache:'no-cache'});
-  if(!response.ok)throw Error(name);
-  return response.json();
+function name(s,m){
+ if(s.startsWith('@'))return '<div class="name"><b>'+esc(D.topics[s.slice(1)])+'</b><small>'+M[m]+' · 行业篮子</small></div>';
+ const a=D.stocks[s];
+ return '<div class="name"><button class="link" data-tag="'+esc(s)+'">'+esc(a.name)+'</button><small>'+M[m]+' · '+esc(s.slice(2).split('.')[0])+' · '+esc(D.topics[a.topic])+'</small></div>';
 }
-async function load(){
-  const data=await fetchJSON('data');
-  if(D&&data.asof<=D.asof)return;
-  const [newsRows,historyRows]=await Promise.all(['news','history'].map(fetchJSON));
-  D=data;N=newsRows;L=historyRows;
-  S=Object.fromEntries(D.stocks.map(x=>[x.s,x]));
-  M=Object.fromEntries(Object.entries(D.markets).map(([k,x])=>[k,x.label]));
-  T=Object.fromEntries(Object.entries(D.topics).map(([k,x])=>[k,x[0]]));
-  updateClock();render();
+function table(headers,rows,empty){
+ if(!rows.length)return '<div class="empty"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="4" y="6" width="24" height="22" rx="4"/><path d="M4 13h24M10 3v6M22 3v6M11 20h10"/></svg><div>'+empty+'</div></div>';
+ return '<div class="scroll"><table><thead><tr>'+headers.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map((v,i)=>'<td data-k="'+headers[i]+'"><div>'+v+'</div></td>').join('')+'</tr>').join('')+'</tbody></table></div>';
 }
-setInterval(()=>{if(D)updateClock()},60000);
-setInterval(()=>{if(!document.hidden&&D&&Date.now()>=nextRun(Date.parse(D.asof)))load().catch(()=>updateClock())},300000);
-load().catch(()=>{$('app').textContent='快照未就绪，请检查更新日志。'});
-</script></body></html>
+function summary(mode,market){
+ const keys=markets(market), books=keys.map(m=>D.markets[m].books[mode]), equity=total(books.map(b=>b.nav));
+ const W=k=>total(books.map(b=>b.nav*b[k]))/equity;
+ let peak=1,dd=0,prev=1;
+ let dates=[...new Set(books.flatMap(b=>b.curve.map(p=>p[0])))].sort();
+ const series=books.map(b=>new Map(b.curve)), values=books.map(()=>1);
+ const curve=dates.map(d=>{
+  series.forEach((r,i)=>{if(r.has(d))values[i]=r.get(d)});
+  let n=total(values)/values.length;
+  peak=Math.max(peak,n);dd=Math.min(dd,n/peak-1);let change=n/prev-1;prev=n;
+  return [d,n,change];
+ });
+ const pos=books.flatMap((b,i)=>Object.entries(b.positions).map(([s,p])=>({...p,s,m:keys[i],part:p.weight*b.nav/equity})));
+ const list=k=>books.flatMap((b,i)=>b[k].map(o=>({...o,m:keys[i]})));
+ const base=sg(D.start).slice(0,10);
+ while(curve.length>1&&curve[0][0]<base&&curve[0][1]===1)curve.shift();
+ if(curve.length&&curve[0][0]<base)curve[0][0]=base;
+ return {nav:equity/books.length,gross:W('gross'),net:W('net'),free:total(books.map(b=>b.free))/equity,dd,curve,pos,
+  plan:list('pending').sort((a,b)=>b.seen.localeCompare(a.seen)),log:list('log').reverse().sort((a,b)=>b.date.localeCompare(a.date))};
+}
+function chart(c){
+ const points=c.map(z=>(z[1]-1)*100), w=Math.max(230,Math.min(700,innerWidth-84));
+ const high=Math.max(.1,...points), low=Math.min(-.1,...points),y=v=>12+146*(high-v)/(high-low);
+ const step=i=>46+i*(w-60)/Math.max(1,c.length-1);
+ let svg='<svg role="img" aria-label="上线后累计净收益" viewBox="0 0 '+w+' 176" preserveAspectRatio="none">';
+ for(const v of [high,0,low])svg+='<path d="M44 '+y(v)+' H'+w+'" stroke="'+(!v?'#b1c2db':'#dfe8f4')+'"/><text x="0" y="'+(y(v)+4)+'" font-size="11" fill="#526988">'+v.toFixed(1)+'%</text>';
+ svg+='<polyline points="'+points.map((v,i)=>step(i)+','+y(v)).join(' ')+'" fill="none" stroke="#205cce" stroke-width="2.6" vector-effect="non-scaling-stroke"/>';
+ svg+=points.map((v,i)=>'<circle cx="'+step(i)+'" cy="'+y(v)+'" r="'+(i===c.length-1?4:Math.min(7,(w-60)/c.length))+'" fill="'+(i===c.length-1?'#205cce':'transparent')+'"><title>'+c[i][0]+' · '+pct(v/100,true)+'</title></circle>').join('')+'</svg>';
+ return '<div class="chart">'+svg+(points.every(v=>Math.abs(v)<1e-10)?'<div class="tip"><b>初始净值 1.0000</b>收益从首次模拟成交开始累计</div>':'')+'</div><div class="axis"><span>'+c[0][0]+'</span><span>'+(c.length>1?c.at(-1)[0]:'首个收盘快照')+'</span></div>';
+}
+
+function modes(s){
+ return '<div class="modes">'+Object.entries(B).map(([k,v])=>btn('mode',k,v+'<b>'+pct(summary(k,s.market).nav-1,true)+'</b>',s.mode===k)).join('')+'</div>';
+}
+function trades(a,history){
+ let rows=(history?a.log:a.plan);
+ let fields=history?['日期','标的','操作','成交价','本地仓位变化','净损益¹','结果','原因']:['标的','计划','当前 → 预计仓位','计划生成','触发原因','关联消息'];
+ return table(fields,rows.map(o=>{
+  let change=pct(o.fromWeight)+' → '+pct(o.toWeight);
+  let side='<span class="tag '+(['买入','加仓','平空'].includes(o.op)?'up':'down')+'">'+esc(o.op)+'</span>';
+  let source=link(o.url)?'<a href="'+link(o.url)+'" target="_blank" rel="noopener noreferrer" title="'+esc(o.headline)+'">原文 ↗</a>':'—';
+  return history?[o.date,name(o.s,o.m),side,o.status==='成交'?num(o.price,3):'—',change,o.pnl==null?'—':pct(o.pnl,true),esc(o.status),esc(o.why)+' '+(source==='—'?'':source)]:
+   [name(o.s,o.m),side,change,sg(o.seen),esc(o.why),source];
+ }),history?'尚无成交或受限记录<small>开盘执行后，待当地日线完成再确认结果。</small>':'当前没有待执行调仓<small>下一次当地收盘复核后更新，触发条件未满足时保留原仓位。</small>');
+}
+function portfolio(s){
+ const a=summary(s.mode,s.market), mode=B[s.mode], keys=markets(s.market);
+ let start='<div class="heading"><div><h1>'+(s.page==='ledger'?'调仓记录':'模拟组合')+'</h1><span class="muted">行业联动 · '+D.version+'　'+sg(D.start).slice(0,10)+' 起跟踪</span></div>'+pill(M,'market',s.market)+'</div>'+modes(s);
+ let head='<div class="headlink"><h2>待执行调仓 <span class="count">· '+a.plan.length+' 笔</span></h2><span class="mini muted">按各市场独立本金计算</span></div>';
+ if(s.page==='ledger'){
+  return start+'<div class="panel">'+head+trades(a,false)+'</div><section class="panel"><div class="headlink"><h2>执行流水 <span class="count">· '+a.log.length+' 笔</span></h2><button class="link" data-page="portfolio">查看持仓 →</button></div>'+trades(a,true)+'<p class="mini muted">¹ 已平仓部分扣费后的损益占当地初始本金比例。成交前后仓位按成交价和上一收盘净值计算。</p></section>';
+ }
+ let html=start+'<div class="main"><section class="panel"><div class="line"><h2>'+mode+' · 累计净收益</h2><span class="tag">'+M[s.market]+'</span></div><div class="summary">';
+ html+=[['组合净值',num(a.nav,4)],['最近一日',pct(a.curve.at(-1)[2],true)],['最大回撤',pct(a.dd)],['总敞口',pct(a.gross)]].map(([n,v])=>'<div><small>'+n+'</small><b>'+v+'</b></div>').join('')+'</div>'+chart(a.curve)+'</section>';
+ html+='<section class="panel"><div class="headlink"><h2>独立账户</h2><small>净收益 / 总敞口</small></div>';
+ for(const m of keys){
+  let b=D.markets[m],r=b.books[s.mode];
+  html+='<div class="row"><div><strong>'+M[m]+'</strong><small>'+b.date+' 收盘</small></div><div class="right"><strong class="'+tone(r.nav-1)+'">'+pct(r.nav-1,true)+'</strong><small>'+Object.keys(r.positions).length+' 项 · '+pct(r.gross)+'</small></div></div>';
+ }
+ if(keys.length===1){
+  const m=D.markets[keys[0]];
+  html+='<div class="row"><div>已完成报价</div><b>'+m.quotes+' 条</b></div><div class="row"><div>决策时间</div><b>'+sg(m.asof)+'</b></div>';
+ }
+ html+='<div class="sector"><div class="line"><small>可用现金 '+pct(a.free)+'</small><small>净敞口 '+pct(a.net)+'</small></div><div class="balance"><span style="width:'+50*(a.gross+a.net)+'%"></span><span style="width:'+50*(a.gross-a.net)+'%"></span></div><div class="line mini"><span style="color:#1650aa">多头 '+pct((a.gross+a.net)/2)+'</span><span style="color:#9b3757">空头 '+pct((a.gross-a.net)/2)+'</span></div></div></section></div>';
+ html+='<section class="panel">'+head+trades(a,false)+'<div class="line"><small>下一个当地开盘执行，实际成交可能受限。</small><button class="link" data-page="ledger">查看调仓记录 →</button></div></section>';
+ const held=a.pos.sort((u,v)=>Math.abs(v.part)-Math.abs(u.part));
+ html+='<section class="panel"><div class="line"><h2>当前持仓 <span class="count">· '+held.length+' 项</span></h2><small>市值按最近收盘价估算</small></div>'+table(
+ ['标的','方向','建仓日期','平均成本','最新收盘','本地仓位','组合仓位','浮动收益','状态'],
+ held.map(p=>[name(p.s,p.m),p.side===1?'多头':'空头',p.start,num(p.basis/p.qty,3),num(p.mark,3),pct(p.weight),pct(p.part),'<b class="'+tone(p.return)+'">'+pct(p.return,true)+'</b>',p.observe?'回调观察':'持有中']),
+ '当前空仓<small>模拟成交确认后，这里将显示成本、持仓占比与浮动收益。</small>')+'</section>';
+ return html+'<section class="panel"><div class="headlink"><h2>最新消息</h2><button class="link" data-page="news">全部消息 →</button></div><div class="twocol">'+[1,-1].map(i=>newsBlock(D.news.filter(r=>r.tone===i&&(s.market==='all'||r.hits.some(k=>D.stocks[k].m===s.market))).slice(0,2),i,true)).join('')+'</div></section>';
+}
+function newsBlock(rs,i,compact=false){
+ let cl=i===1?'up':i===-1?'down':'muted', label=i===1?'利多线索':i===-1?'利空线索':'待确认';
+ return '<section data-feed="'+i+'" class="'+(compact?'':'panel feed '+(i===1?'positive':i===-1?'negative':''))+'"><div class="headlink"><h3 class="'+cl+'"><span class="bullet"></span>'+label+'</h3>'+(compact?'':'<span class="count">'+rs.length+' 条</span>')+'</div>'+
+ (rs.length?rs.slice(0,limit).map(x=>{
+  let tags=x.topics.map(t=>'<button class="tag" data-industry="'+esc(t)+'">'+esc(D.topics[t])+'</button>').join('')+
+    x.hits.map(s=>'<button class="tag" data-tag="'+esc(s)+'">'+esc(D.stocks[s].name)+' · '+esc(s.slice(2).split('.')[0])+'</button>').join('');
+  return '<article><div class="line"><small>'+esc(x.source)+'</small><small title="首次收录 '+sg(x.seen)+'">'+sg(x.published).slice(5)+'</small></div>'+
+    (link(x.url)?'<a href="'+link(x.url)+'" target="_blank" rel="noopener noreferrer">'+esc(x.title)+' ↗</a>':'<b>'+esc(x.title)+'</b>')+'<div class="tags">'+tags+(!x.hits.length?'<small>未点名个股</small>':'')+'</div></article>';
+ }).join(''):'<div class="quiet">暂无匹配消息</div>')+
+ (rs.length>limit?'<button class="link" data-more="1">再显示 12 条</button>':'')+'</section>';
+}
+function news(s){
+ let filtered=D.news.filter(r=>(!s.topic||r.topics.includes(s.topic))&&(!s.stock||r.hits.includes(s.stock))&&(s.market==='all'||r.hits.some(k=>D.stocks[k].m===s.market))&&(!s.q||[r.title,r.source,...r.hits.flatMap(k=>[k,D.stocks[k].name])].join(' ').toLowerCase().includes(s.q.toLowerCase())));
+ const options=(map,k)=>Object.entries(map).map(([a,b])=>'<option value="'+esc(a)+'" '+(a===s[k]?'selected':'')+'>'+esc(b)+'</option>').join('');
+ const names=Object.fromEntries(Object.entries(D.stocks).filter(([k,v])=>s.market==='all'||v.m===s.market).map(([k,v])=>[k,v.name+' · '+k.slice(2).split('.')[0]]));
+ return '<div class="heading"><div><h1>新闻看板</h1><span class="muted">筛选到 '+filtered.length+' 条 · 标题方向仅作线索</span></div>'+pill(M,'market',s.market)+'</div>'+
+ '<div class="filters"><select id="topic" aria-label="行业">'+options({'':'全部行业',...D.topics},'topic')+'</select><select id="stock" aria-label="关联个股">'+options({'':'全部个股',...names},'stock')+'</select><input type="search" id="query" placeholder="搜索标题、来源或代码" aria-label="搜索消息" maxlength="90" value="'+esc(s.q)+'"><button data-clear="1">重置</button></div>'+
+ '<div class="jump">'+[[1,"利多"],[-1,"利空"],[0,"待确认"]].map(([i,n])=>btn('jump',i,n+' '+filtered.filter(r=>r.tone===i).length)).join('')+'</div><div class="twocol">'+[1,-1].map(i=>newsBlock(filtered.filter(x=>x.tone===i),i)).join('')+'</div>'+newsBlock(filtered.filter(x=>!x.tone),0);
+}
+function status(){
+ const delay=D&&Date.now()-Date.parse(D.asof)>20*60000;
+ $('alert').hidden=!(delay||checkError);
+ $('alert').textContent=checkError||(delay?'云端快照已超过 20 分钟，当前展示上次成功发布的结果。':'');
+ if(!D)return;
+ $('status').innerHTML='<span class="'+(delay?'stale':'')+'">云端 '+sg(D.asof).slice(5)+'</span><br>已检查 '+last;
+ $('stamp').textContent='云端 '+sg(D.asof)+' · 检查 '+last+' · 新闻 '+D.health.feeds+'/18 路 · A 股公告'+(D.health.announcements?'已接入':'暂缺');
+}
+function render(){
+ if(!D)return;
+ const s=state(),q=$('query'),focus=q&&document.activeElement===q,pos=q?.selectionStart;
+ document.querySelectorAll('nav button').forEach(b=>{b.classList.toggle('on',s.page===b.dataset.page);b.setAttribute('aria-pressed',String(s.page===b.dataset.page))});
+ $('app').innerHTML=s.page==='news'?news(s):portfolio(s);
+ if(focus&&$('query')){$('query').focus({preventScroll:true});$('query').setSelectionRange(pos,pos)}
+ status();
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');
+ if(!D||!b||b.id==='refresh')return;
+ const a=b.dataset;
+ if(a.jump){document.querySelector('[data-feed="'+a.jump+'"]')?.scrollIntoView();return}
+ if(a.more){limit+=12;render();return}
+ limit=12;
+ if(a.tag)set({page:'news',stock:a.tag,market:'all',topic:'',q:''});
+ if(a.industry)set({page:'news',stock:'',market:'all',topic:a.industry,q:''});
+ if(a.page)set({page:a.page});
+ if(a.mode)set({mode:a.mode});
+ if(a.market)set({market:a.market,stock:''});
+ if(a.clear)set({stock:'',topic:'',market:'all',q:''});
+});
+document.addEventListener('change',e=>{if(['topic','stock'].includes(e.target.id)){limit=12;set({[e.target.id]:e.target.value})}});
+document.addEventListener('input',e=>{if(e.target.id==='query'){limit=12;set({q:e.target.value},true)}});
+window.addEventListener('hashchange',()=>{render();scrollTo(0,0)});
+async function refresh(){
+ if(busy)return;
+ busy=true;$('refresh').disabled=true;$('refresh').textContent='检查中…';
+ const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),14000);
+ try{
+  const r=await fetch('./live.json?t='+Date.now(),{cache:'no-store',signal:ctrl.signal});
+  if(!r.ok)throw Error();
+  const data=await r.json();
+  if(!data.markets||!data.asof||D&&Date.parse(data.asof)<Date.parse(D.asof))throw Error();
+  checkError='';last=new Date().toLocaleTimeString('en-GB',{timeZone:'Asia/Singapore',hour12:false});
+  if(!D||D.asof!==data.asof){D=data;render()}else status();
+ }catch(e){checkError=D?'连接异常，保留上次发布的组合和消息。':'尚未取得已发布快照，请稍后刷新。';status();if(!D)$('app').textContent=''}
+ finally{clearTimeout(timer);busy=false;$('refresh').disabled=false;$('refresh').textContent='↻ 刷新'}
+}
+$('refresh').onclick=refresh;
+setInterval(()=>{if(!document.hidden)refresh()},60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
+refresh();
+</script>
+</body></html>
