@@ -14,6 +14,7 @@
 @media(max-width:1100px){.status{display:none}nav button{padding:9px 8px;font-size:13px}.brand b{font-size:16px}}
 @media(max-width:940px){header .wrap{flex-wrap:wrap;padding-top:13px;gap:8px}nav{width:100%;order:3;gap:0}nav button{flex:1;padding:10px 2px;border-radius:0;border-bottom:3px solid transparent}nav button.on{background:#23477b;border-color:#8ec4ff}.stories{grid-template-columns:210px 1fr}}
 @media(max-width:650px){nav{display:grid;grid-template-columns:repeat(3,1fr)}nav button{padding:8px 2px;font-size:14px}.overview{display:block}.overview .panel{padding:12px 15px}.overview .panel .line+.line{margin-top:4px}.stories{display:block}.stories .panel:first-child{display:flex;overflow:auto;padding:6px}.stories button{white-space:nowrap;width:auto}.heading2 .actions{width:100%}.heading2 select{max-width:48%}.summary b b{font-size:inherit}}
+#mobileclock{display:none}.backup{display:flex;gap:14px;justify-content:space-between;align-items:center;flex-wrap:wrap;color:var(--muted);font-size:12px;padding-top:10px}.backup a{font-weight:600}.backup a:last-child{margin-left:auto}.preflight p{padding:7px 0}.preflight p+p{border-top:1px solid var(--line)}@media(max-width:1100px){#mobileclock{display:inline}.heading{margin-top:12px}}@media(max-width:450px){.backup{gap:4px;font-size:11px}.wrap{width:93%;max-width:1160px}}
 </style>
 </head><body>
 <header><div class="wrap">
@@ -21,13 +22,16 @@
 <nav aria-label="主导航"><button data-page="today">今日组合</button><button data-page="portfolio">模拟组合</button><button data-page="ledger">调仓记录</button><button data-page="news">新闻雷达</button><button data-page="heat">热点回放</button><button data-page="events">事件复盘</button></nav>
 <div class="actions"><div id="status" class="status" aria-live="polite">正在连接</div><button id="refresh" class="reload" title="立即读取最新发布的快照">↻ 刷新</button></div>
 </div></header>
-<div class="wrap"><div id="alert" class="state" role="status" hidden></div><main id="app"><p class="loading">正在读取最新发布的模拟账本…</p></main>
+<div class="wrap"><div class="backup"><span id="mobileclock" aria-live="polite">正在检查</span><a href="https://github.com/violayifan/event-driven-radar/blob/main/mobile.md" target="_blank" rel="noopener">手机简版 ↗</a></div><div id="alert" class="state" role="status" hidden></div><main id="app"><section class="panel preflight"><!--fallback--><small>如无法切换页面，请用系统浏览器打开或查看手机简版。</small></section></main>
 <footer class="foot"><div class="line"><span id="stamp"></span><a href="https://github.com/violayifan/event-driven-radar/actions/workflows/radar.yml" target="_blank" rel="noopener">更新任务 · 手动运行 ↗</a></div><p>页面每分钟检查，手动刷新读取最近快照。云端计划每 5 分钟采集，可能延迟。模拟调仓按当地收盘生成，下一开盘的成交在日线完成后确认。时间均为新加坡时间，行情日期按当地市场。</p><p>行业篮子和空头使用价格代理，未计借券、资金费及基差。仅供模拟跟踪，无实盘下单。</p></footer></div>
+<script type="application/json" id="boot"><!--snapshot--></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id), M={all:'全市场',cn:'A 股',hk:'港股',us:'美股'}, B={joint:'多空组合',long:'只多',short:'只空'};
-let D,busy=false,last='',limit=12,checkError='';
-const esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+let D,busy=false,queued=false,last='',limit=12,checkError='';
+const flatten=(xs,fn)=>[].concat(...xs.map(fn)),endOf=xs=>xs[xs.length-1];
+const pairs=items=>items.reduce((obj,row)=>{obj[row[0]]=row[1];return obj},{});
+const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const link=u=>/^https:\/\/(news\.google\.com|data\.eastmoney\.com)\//.test(u)?esc(u):null;
 const pct=(v,plus=false)=>(plus&&v>0?'+':'')+(v*100).toFixed(2)+'%';
 const tone=v=>v>0?'up':v<0?'down':'';
@@ -40,7 +44,7 @@ const btn=(key,k,label,active=false)=>'<button data-'+key+'="'+esc(k)+'" class="
 const pill=(map,key,v)=>'<div class="pills">'+Object.entries(map).map(([k,a])=>btn(key,k,a,k===v)).join('')+'</div>';
 function state(){
  const [p,q]=location.hash.slice(1).split('?'),s=new URLSearchParams(q);
- const valid=(k,x,f)=>Object.hasOwn(x,s.get(k))?s.get(k):f;
+ const valid=(k,x,f)=>Object.prototype.hasOwnProperty.call(x,s.get(k))?s.get(k):f;
  return {page:['today','portfolio','ledger','news','heat','events'].includes(p)?p:'today',mode:valid('mode',B,'joint'),market:valid('market',M,'all'),
  day:s.get('day')||'',group:s.get('group')||'',kind:s.get('kind')||'',story:s.get('story')||'',sort:valid('sort',{quality:1,short:1,heat:1,strength:1,relative:1,r5:1,gap:1},''),
  topic:valid('topic',D.topics,''),stock:valid('stock',D.stocks,''),q:(s.get('q')||'').slice(0,90)};
@@ -49,7 +53,7 @@ function set(p,replace=false){
  let a={...state(),...p},page=a.page;delete a.page;
  Object.keys(a).forEach(k=>{if(!a[k])delete a[k]});
  const h='#'+page+'?'+new URLSearchParams(a);
- if(replace){history.replaceState(null,'',h);render()}else if(h!==location.hash){location.hash=h}else render()
+ if(replace){history.replaceState(null,'',h);paint()}else if(h!==location.hash){location.hash=h}else render()
 }
 function name(s,m){
  if(s.startsWith('@'))return '<div class="name"><b>'+esc(D.topics[s.slice(1)])+'</b><small>'+M[m]+' · 行业篮子</small></div>';
@@ -64,7 +68,7 @@ function summary(mode,market){
  const keys=markets(market), books=keys.map(m=>D.markets[m].books[mode]), equity=total(books.map(b=>b.nav));
  const W=k=>total(books.map(b=>b.nav*b[k]))/equity;
  let peak=1,dd=0,prev=1;
- let dates=[...new Set(books.flatMap(b=>b.curve.map(p=>p[0])))].sort();
+ let dates=[...new Set(flatten(books,b=>b.curve.map(p=>p[0])))].sort();
  const series=books.map(b=>new Map(b.curve)), values=books.map(()=>1);
  const curve=dates.map(d=>{
   series.forEach((r,i)=>{if(r.has(d))values[i]=r.get(d)});
@@ -72,8 +76,8 @@ function summary(mode,market){
   peak=Math.max(peak,n);dd=Math.min(dd,n/peak-1);let change=n/prev-1;prev=n;
   return [d,n,change];
  });
- const pos=books.flatMap((b,i)=>Object.entries(b.positions).map(([s,p])=>({...p,s,m:keys[i],part:p.weight*b.nav/equity})));
- const list=k=>books.flatMap((b,i)=>b[k].map(o=>({...o,m:keys[i]})));
+ const pos=flatten(books,(b,i)=>Object.entries(b.positions).map(([s,p])=>({...p,s,m:keys[i],part:p.weight*b.nav/equity})));
+ const list=k=>flatten(books,(b,i)=>b[k].map(o=>({...o,m:keys[i]})));
  const base=sg(D.start).slice(0,10);
  while(curve.length>1&&curve[0][0]<base&&curve[0][1]===1)curve.shift();
  if(curve.length&&curve[0][0]<base)curve[0][0]=base;
@@ -90,7 +94,7 @@ function chart(c){
  if(bench.length)svg+='<polyline points="'+bench.map((v,i)=>step(i)+','+y(v)).join(' ')+'" fill="none" stroke="#677892" stroke-dasharray="5 4" stroke-width="2"/>';
  svg+='<polyline points="'+points.map((v,i)=>step(i)+','+y(v)).join(' ')+'" fill="none" stroke="#205cce" stroke-width="2.6" vector-effect="non-scaling-stroke"/>';
  svg+=points.map((v,i)=>'<circle cx="'+step(i)+'" cy="'+y(v)+'" r="'+(i===c.length-1?4:Math.min(7,(w-60)/c.length))+'" fill="'+(i===c.length-1?'#205cce':'transparent')+'"><title>'+c[i][0]+' · '+pct(v/100,true)+'</title></circle>').join('')+'</svg>';
- return '<div class="chart">'+svg+(!bench.length&&points.every(v=>Math.abs(v)<1e-10)?'<div class="tip"><b>初始净值 1.0000</b>收益从首次模拟成交开始累计</div>':'')+'</div><div class="axis"><span>'+c[0][0]+'</span><span>'+(c.length>1?c.at(-1)[0]:'首个收盘快照')+'</span></div>';
+ return '<div class="chart">'+svg+(!bench.length&&points.every(v=>Math.abs(v)<1e-10)?'<div class="tip"><b>初始净值 1.0000</b>收益从首次模拟成交开始累计</div>':'')+'</div><div class="axis"><span>'+c[0][0]+'</span><span>'+(c.length>1?endOf(c)[0]:'首个收盘快照')+'</span></div>';
 }
 
 function modes(s){
@@ -102,8 +106,8 @@ function trades(a,history){
  return table(fields,rows.map(o=>{
   let change=pct(o.fromWeight)+' → '+pct(o.toWeight);
   let side='<span class="tag '+(['买入','加仓','平空'].includes(o.op)?'up':'down')+'">'+esc(o.op)+'</span>';
-  const item=D.news.find(r=>r.url===o.url),named=item?.hits.includes(o.s);
-  const context=D.markets[o.m].today.stocks.find(v=>v.s===o.s)?.context;
+  const item=D.news.find(r=>r.url===o.url),named=item&&item.hits.includes(o.s);
+  const context=(D.markets[o.m].today.stocks.find(v=>v.s===o.s)||{}).context;
   const label=item?(named?'点名报道':'主题报道'):'关联原文';
   const message=(!history&&context&&o.op==='买入'&&o.why==='事件与量价确认')?'主题热度与量价确认':o.why;
   let source=link(o.url)?'<a href="'+link(o.url)+'" target="_blank" rel="noopener noreferrer" title="'+esc(o.headline)+'">'+label+' ↗</a>':'—';
@@ -119,7 +123,7 @@ function portfolio(s){
   return start+'<div class="panel">'+head+trades(a,false)+'</div><section class="panel"><div class="headlink"><h2>执行流水 <span class="count">· '+a.log.length+' 笔</span></h2><button class="link" data-page="portfolio">查看持仓 →</button></div>'+trades(a,true)+'<p class="mini muted">¹ 已平仓部分扣费后的损益占当地初始本金比例。成交前后仓位按成交价和上一收盘净值计算。</p></section>';
  }
  let html=start+'<div class="main"><section class="panel"><div class="line"><h2>'+mode+' · 累计净收益</h2><span class="tag">'+M[s.market]+'</span></div><div class="summary">';
- html+=[['组合净值',num(a.nav,4)],['最近一日',pct(a.curve.at(-1)[2],true)],['最大回撤',pct(a.dd)],['总敞口',pct(a.gross)]].map(([n,v])=>'<div><small>'+n+'</small><b>'+v+'</b></div>').join('')+'</div>'+chart(a.curve)+'</section>';
+ html+=[['组合净值',num(a.nav,4)],['最近一日',pct(endOf(a.curve)[2],true)],['最大回撤',pct(a.dd)],['总敞口',pct(a.gross)]].map(([n,v])=>'<div><small>'+n+'</small><b>'+v+'</b></div>').join('')+'</div>'+chart(a.curve)+'</section>';
  html+='<section class="panel"><div class="headlink"><h2>独立账户</h2><small>净收益 / 总敞口</small></div>';
  for(const m of keys){
   let b=D.markets[m],r=b.books[s.mode];
@@ -150,9 +154,9 @@ function newsBlock(rs,i,compact=false){
  (rs.length>limit?'<button class="link" data-more="1">再显示 12 条</button>':'')+'</section>';
 }
 function news(s){
- let filtered=D.news.filter(r=>(!s.topic||r.topics.includes(s.topic))&&(!s.stock||r.hits.includes(s.stock))&&(s.market==='all'||r.hits.some(k=>D.stocks[k].m===s.market))&&(!s.q||[r.title,r.source,...r.hits.flatMap(k=>[k,D.stocks[k].name])].join(' ').toLowerCase().includes(s.q.toLowerCase())));
+ let filtered=D.news.filter(r=>(!s.topic||r.topics.includes(s.topic))&&(!s.stock||r.hits.includes(s.stock))&&(s.market==='all'||r.hits.some(k=>D.stocks[k].m===s.market))&&(!s.q||[r.title,r.source,...flatten(r.hits,k=>[k,D.stocks[k].name])].join(' ').toLowerCase().includes(s.q.toLowerCase())));
  const options=(map,k)=>Object.entries(map).map(([a,b])=>'<option value="'+esc(a)+'" '+(a===s[k]?'selected':'')+'>'+esc(b)+'</option>').join('');
- const names=Object.fromEntries(Object.entries(D.stocks).filter(([k,v])=>s.market==='all'||v.m===s.market).map(([k,v])=>[k,v.name+' · '+k.slice(2).split('.')[0]]));
+ const names=pairs(Object.entries(D.stocks).filter(([k,v])=>s.market==='all'||v.m===s.market).map(([k,v])=>[k,v.name+' · '+k.slice(2).split('.')[0]]));
  return '<div class="heading"><div><h1>新闻雷达</h1><span class="muted">最近 '+D.news.length+' 条中匹配 '+filtered.length+' 条 · 标题方向仅作线索</span></div>'+pill(M,'market',s.market)+'</div>'+
  '<div class="filters"><select id="topic" aria-label="行业">'+options({'':'全部行业',...D.topics},'topic')+'</select><select id="stock" aria-label="关联个股">'+options({'':'全部个股',...names},'stock')+'</select><input type="search" id="query" placeholder="搜索标题、来源或代码" aria-label="搜索消息" maxlength="90" value="'+esc(s.q)+'"><button data-clear="1">重置</button></div>'+
  '<div class="jump">'+[[1,"利多"],[-1,"利空"],[0,"待确认"]].map(([i,n])=>btn('jump',i,n+' '+filtered.filter(r=>r.tone===i).length)).join('')+'</div><div class="twocol">'+[1,-1].map(i=>newsBlock(filtered.filter(x=>x.tone===i),i)).join('')+'</div>'+newsBlock(filtered.filter(x=>!x.tone),0);
@@ -174,8 +178,8 @@ function today(s){
  const sort=s.sort||'quality';
  const opts={quality:'多头质量',short:'空头信号',heat:'事件热度',strength:'个股强度',relative:'五日超额',r5:'五日涨幅',gap:'均线偏离'};
  const orderKey=s.mode==='short'&&!s.sort?'short':sort;
- const stocks=keys.flatMap(m=>D.markets[m].today.stocks).filter(x=>!s.topic||D.stocks[x.s].topic===s.topic)
-   .sort((x,y)=>(y[orderKey]??-999)-(x[orderKey]??-999)||(y.heat||0)-(x.heat||0));
+ const stocks=flatten(keys,m=>D.markets[m].today.stocks).filter(x=>!s.topic||D.stocks[x.s].topic===s.topic)
+   .sort((x,y)=>(y[orderKey]==null?-999:y[orderKey])-(x[orderKey]==null?-999:x[orderKey])||(y.heat||0)-(x.heat||0));
  const status=x=>{
   const planned=a.plan.find(q=>q.s===x.s),p=a.pos.find(q=>q.s===x.s);
   if(planned)return '<span class="tag">'+esc(planned.op)+'</span>';
@@ -188,20 +192,20 @@ function today(s){
  return html+'<section class="panel"><div class="heading2"><div><h2>个股观察 <span class="count">· '+stocks.length+' 只</span></h2><small>按指标排序，只有上方计划会进入模拟执行。点股票查看新闻。</small></div><div class="actions">'+topicSelect(s)+'<select id="sort" aria-label="排序指标">'+Object.entries(opts).map(([k,v])=>'<option value="'+k+'" '+(k===orderKey?'selected':'')+'>'+v+' ↓</option>').join('')+'</select></div></div>'+table(cols,stocks.slice(0,limit).map(row),'没有匹配的标的')+(stocks.length>limit?'<button class="link" data-more="1">再显示 12 只</button>':'')+'</section>';
 }
 function heat(s){
- const days=[...new Set(D.baskets.flatMap(x=>x.history.map(z=>z[0])))].sort().reverse();
+ const days=[...new Set(flatten(D.baskets,x=>x.history.map(z=>z[0])))].sort().reverse();
  const d=days.includes(s.day)?s.day:days[0];
  let html='<div class="heading"><div><h1>热点回放</h1><p class="muted">近两个月 · 当前股票池等权观察，不计入模拟收益</p></div>'+pill(M,'market',s.market)+'</div>';
  html+='<div class="filters">'+topicSelect(s)+'<select id="day" aria-label="回放截止日">'+days.map(k=>'<option '+(k===d?'selected':'')+'>'+k+'</option>').join('')+'</select><button data-latest="1">最新</button></div>';
  const list=D.baskets.filter(z=>(!s.topic||z.topic===s.topic)&&(s.market==='all'||z.m===s.market))
- .map(z=>({...z,key:z.m+z.topic,h:z.history.filter(r=>r[0]<=d)})).filter(z=>z.h.length).sort((a,b)=>b.h.at(-1)[2]-a.h.at(-1)[2]);
+ .map(z=>({...z,key:z.m+z.topic,h:z.history.filter(r=>r[0]<=d)})).filter(z=>z.h.length).sort((a,b)=>endOf(b.h)[2]-endOf(a.h)[2]);
  const sel=list.find(z=>z.key===s.group)||list[0];
  if(!sel)return html+'<p class="quiet">暂无完整行情</p>';
- const r=sel.h.at(-1);
+ const r=endOf(sel.h);
  html+='<div class="panel"><div class="headlink"><h2>'+M[sel.m]+' · '+esc(D.topics[sel.topic])+'</h2><small>蓝线为主题，虚线为 '+esc(D.markets[sel.m].today.bench)+'</small></div><div class="summary">'+
  [['区间累计',dataPct(r[4])],['同期基准',dataPct(r[5])],['五日涨幅',dataPct(r[1])],['五日超额',num(r[2]*100)+' pp']].map(([k,v])=>'<div><small>'+k+'</small><b>'+v+'</b></div>').join('')+'</div>'+
  chart(sel.h.map(z=>[z[0],1+z[4],0,1+z[5]]))+'<hr class="rule"><div class="tags">'+sel.members.map(k=>'<button class="tag" data-tag="'+k+'">'+esc(D.stocks[k].name)+(D.stocks[k].watch?' · 仅观察':'')+'</button>').join('')+'</div>'+(sel.members.length===1?'<small>当前只有一个标的，行业代表性有限。</small>':'')+'</div>';
  return html+'<section class="panel"><h2>行业排行 <span class="count">· 点击行业切换曲线</span></h2>'+table(['行业','市场','截止','五日涨幅','五日超额','跑赢数','五日领涨股','区间累计'],list.map(v=>{
-  let w=v.h.at(-1);return ['<button class="link" data-group="'+v.key+'">'+esc(D.topics[v.topic])+'</button>',M[v.m],w[0],dataPct(w[1]),num(w[2]*100)+' pp',w[3]+' / '+w[6],esc(D.stocks[w[7]].name)+' '+dataPct(w[8]),dataPct(w[4])];
+  let w=endOf(v.h);return ['<button class="link" data-group="'+v.key+'">'+esc(D.topics[v.topic])+'</button>',M[v.m],w[0],dataPct(w[1]),num(w[2]*100)+' pp',w[3]+' / '+w[6],esc(D.stocks[w[7]].name)+' '+dataPct(w[8]),dataPct(w[4])];
  }),'没有窗口')+'<small>各市场取所选日期或之前的最近完整收盘。缺报价的成员不计入该日统计。</small></section>';
 }
 function reaction(w){
@@ -228,27 +232,49 @@ function events(s){
 }
 
 function status(){
- const delay=D&&Date.now()-Date.parse(D.asof)>20*60000;
- $('alert').hidden=!(delay||checkError);
- $('alert').textContent=checkError||(delay?'云端快照已超过 20 分钟，当前展示上次成功发布的结果。':'');
+ const age=D?Math.floor((Date.now()-Date.parse(D.asof))/60000):0;
+ const delay=age>=20;
+ const stale=delay?'云端快照已 '+age+' 分钟未更新。请查看更新任务。':'';
+ const note=[stale,checkError].filter(Boolean).join(' ');
+ $('alert').hidden=!note;$('alert').textContent=note;
  if(!D)return;
- $('status').innerHTML='<span class="'+(delay?'stale':'')+'">云端 '+sg(D.asof).slice(5)+'</span><br>已检查 '+last;
- $('stamp').textContent='云端 '+sg(D.asof)+' · 检查 '+last+' · 新闻 '+D.health.feeds+'/18 路 · A 股公告'+(D.health.announcements?'已接入':'暂缺');
+ const text='云端 '+sg(D.asof)+' · '+(last?'检查 '+last:'随页面载入');
+ $('status').innerHTML='<span class="'+(delay?'stale':'')+'">云端 '+sg(D.asof).slice(5)+'</span><br>'+(last?'已检查 '+last:'已载入');
+ $('mobileclock').textContent=text;
+ $('stamp').textContent=text+' · 新闻 '+D.health.feeds+'/18 路 · A 股公告'+(D.health.announcements?'已接入':'暂缺');
+}
+function moreData(s){
+ return D&&D.lite&&(['events','heat','news'].includes(s.page)||s.page==='ledger'&&markets(s.market).some(m=>{
+  const a=D.markets[m].books[s.mode];return a.logCount>a.log.length;
+ }));
 }
 function render(){
  if(!D)return;
- const s=state(),q=$('query'),focus=q&&document.activeElement===q,pos=q?.selectionStart;
+ const s=state(),q=$('query'),focus=q&&document.activeElement===q,pos=q&&q.selectionStart;
  document.querySelectorAll('nav button').forEach(b=>{b.classList.toggle('on',s.page===b.dataset.page);b.setAttribute('aria-pressed',String(s.page===b.dataset.page))});
- $('app').innerHTML=({today,portfolio,ledger:portfolio,news,events,heat})[s.page](s);
+ if(moreData(s)&&['heat','events'].includes(s.page)){
+   $('app').innerHTML='<section class="panel"><h1>'+(s.page==='heat'?'热点回放':'事件复盘')+'</h1><p class="muted">'+(checkError?'历史数据暂时不可用，仍可查看组合。':'正在加载历史数据…')+'</p><button class="link" data-page="today">查看今日组合 →</button></section>';
+ }else{
+   $('app').innerHTML=({today,portfolio,ledger:portfolio,news,events,heat})[s.page](s);
+   if(moreData(s))$('app').insertAdjacentHTML('afterbegin','<p class="signal">'+(checkError?'仅显示随页面保存的最近记录。':'先显示最近记录，正在获取完整列表…')+'</p>');
+ }
  if(focus&&$('query')){$('query').focus({preventScroll:true});$('query').setSelectionRange(pos,pos)}
  status();
+}
+function paint(){
+ try{render()}
+ catch(e){
+   checkError='浏览器无法显示部分功能，请打开手机简版或换用系统浏览器。';
+   $('app').innerHTML=fallback;
+   status();
+ }
 }
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');
  if(!D||!b||b.id==='refresh')return;
  const a=b.dataset;
- if(a.jump){document.querySelector('[data-feed="'+a.jump+'"]')?.scrollIntoView();return}
- if(a.more){limit+=12;render();return}
+ if(a.jump){const pane=document.querySelector('[data-feed="'+a.jump+'"]');if(pane)pane.scrollIntoView();return}
+ if(a.more){limit+=12;paint();return}
  limit=12;
  if(a.tag)set({page:'news',stock:a.tag,market:'all',topic:'',q:''});
  if(a.industry)set({page:'news',stock:'',market:'all',topic:a.industry,q:''});
@@ -263,24 +289,69 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('change',e=>{if(['topic','stock','day','sort'].includes(e.target.id)){limit=12;set({[e.target.id]:e.target.value})}});
 document.addEventListener('input',e=>{if(e.target.id==='query'){limit=12;set({q:e.target.value},true)}});
-window.addEventListener('hashchange',()=>{render();scrollTo(0,0)});
-async function refresh(){
- if(busy)return;
- busy=true;$('refresh').disabled=true;$('refresh').textContent='检查中…';
- const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),14000);
- try{
-  const r=await fetch('./live.json?t='+Date.now(),{cache:'no-store',signal:ctrl.signal});
-  if(!r.ok)throw Error();
-  const data=await r.json();
-  if(!data.markets||!data.asof||D&&Date.parse(data.asof)<Date.parse(D.asof))throw Error();
-  checkError='';last=new Date().toLocaleTimeString('en-GB',{timeZone:'Asia/Singapore',hour12:false});
-  if(!D||D.asof!==data.asof){D=data;render()}else status();
- }catch(e){checkError=D?'连接异常，保留上次发布的组合和消息。':'尚未取得已发布快照，请稍后刷新。';status();if(!D)$('app').textContent=''}
- finally{clearTimeout(timer);busy=false;$('refresh').disabled=false;$('refresh').textContent='↻ 刷新'}
+const fallback=$('app').innerHTML, cacheKey='radar/brief/1';
+const validSnapshot=v=>v&&v.markets&&v.health&&v.news&&Number.isFinite(Date.parse(v.asof))&&['us','cn','hk'].every(m=>v.markets[m]&&v.markets[m].today&&v.markets[m].books);
+function cached(){
+ let list=[];
+ try{list.push(JSON.parse($('boot').textContent))}catch(e){}
+ try{list.push(JSON.parse(localStorage.getItem(cacheKey)))}catch(e){}
+ return list.filter(validSnapshot).sort((a,b)=>Date.parse(b.asof)-Date.parse(a.asof))[0];
 }
-$('refresh').onclick=refresh;
+async function readJSON(file){
+ const ctrl=typeof AbortController==='function'?new AbortController():null;
+ const options={cache:'no-store'};
+ if(ctrl)options.signal=ctrl.signal;
+ let timeout;
+ const expiry=new Promise((_,reject)=>{timeout=setTimeout(()=>{if(ctrl)ctrl.abort();reject(Error('timeout'))},file==='brief'?9000:22000)});
+ try{
+   const data=await Promise.race([fetch((file==='brief'?'./brief.json':'./live.json')+'?t='+Date.now(),options).then(r=>{
+    if(!r.ok)throw Error('http');return r.json()
+   }),expiry]);
+   if(!validSnapshot(data))throw Error('invalid');
+   return data
+ }finally{clearTimeout(timeout)}
+}
+function changed(){
+ limit=12;paint();window.scrollTo(0,0);
+ if(!D||moreData(state()))refresh(true)
+}
+async function refresh(detail=false){
+ if(busy){if(detail)queued=true;return}
+ busy=true;$('refresh').disabled=true;$('refresh').textContent='检查中…';
+ const previous=D;
+ try{
+   let data;
+   if(!detail||!D){
+     try{data=await readJSON('brief')}
+     catch(e){if(D)throw e;data=await readJSON('live')}
+     if(D&&Date.parse(data.asof)<Date.parse(D.asof))throw Error('older');
+     if(data.lite){try{localStorage.setItem(cacheKey,JSON.stringify(data))}catch(e){}}
+     if(!D||data.asof!==D.asof||D.lite&&!data.lite)D=data;
+   }
+   if(D&&moreData(state())){
+     const full=await readJSON('live');
+     if(full.lite||Date.parse(full.asof)<Date.parse(D.asof))throw Error('older');
+     D=full;
+   }
+   last=sg(new Date().toISOString()).slice(11)+':'+String(new Date().getSeconds()).padStart(2,'0');
+   checkError='';
+   if(D!==previous||detail)paint();else status();
+ }catch(e){
+   if(previous&&D&&D.lite&&!previous.lite&&moreData(state()))D=previous;
+   checkError=D?'网络或数据请求异常，显示最近可用快照。可点刷新重试。':'暂时无法连接，请打开手机简版。';
+   if(D)paint();else status();
+ }finally{
+   busy=false;$('refresh').disabled=false;$('refresh').textContent='↻ 刷新';
+   if(queued){queued=false;if(D&&moreData(state()))refresh(true)}
+ }
+}
+$('refresh').onclick=()=>refresh();
+window.addEventListener('hashchange',changed);
+window.addEventListener('online',()=>refresh());
 setInterval(()=>{if(!document.hidden)refresh()},60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
+D=cached();
+paint();
 refresh();
 </script>
 </body></html>
