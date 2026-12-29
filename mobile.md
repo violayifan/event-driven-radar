@@ -42,7 +42,7 @@
 
 ## 利空线索
 
+- 12-30 02:56 · 加密资产 · 今日加密货币新闻：Mt. Gox转移16.6亿美元，Strategy暂停买入比特币
 - 12-30 02:48 · 存储 · SK Hynix Slides 4% Alongside Micron as China&#x27;s CXMT Comes Off a Pentagon Blacklist, Despite Starting HBM4E Production Ahead of Schedule
 - 12-30 02:32 · 网络安全 · Highmark investigates cybersecurity incident; takes systems offline for ‘suspicious activity’
 - 12-30 02:30 · 加密资产 · Federal Judge Halts Single-Stock Perpetuals Trading on Coinbase, Kalshi, Bitnomial
-- 12-30 02:11 · 加密资产 · Single-Stock Perpetual Trading on Coinbase, Kalshi Halted by Federal Judge
