@@ -42,7 +42,7 @@
 
 ## 利空线索
 
+- 12-30 00:50 · 存储 · Sandisk: Waiting For Clearer NAND Pricing Signals (Rating Downgrade)
 - 12-30 00:44 · 网络安全 · ‘Cybersecurity issue’ halts online payments for parking citations, permits
 - 12-30 00:20 · 网络安全 · 谷歌称黑客在数据泄露事件中窃取了两个 Gemini 人工智能模型的代码后，Alphabet 股价下跌
 - 12-29 23:45 · 加密资产 · Wall Street Downgraded Coinbase Right After It Landed a Bank Charter. I’m Buying
-- 12-29 23:00 · 加密资产 · The 5 biggest data breaches banks faced in 2026; Coinbase hack part of $10 billion crypto theft surge in 2026—and more in Bankers&#x27; Hours
