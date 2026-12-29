@@ -35,10 +35,10 @@
 
 ## 利多线索
 
+- 12-30 00:46 · 存储 · NAND Prices Could Fall 8% and Micron May Deal With It Better Than Sandisk - Micron Technology (NASDAQ:MU)
 - 12-30 00:05 · 具身智能 · 全球首个！中国消费级人形机器人量产再突破：元点M1累计交付5000台
 - 12-29 23:52 · 大模型 · Claude Team Migration Service Launched by Strategized.ai for Owners Outgrowing Personal Claude Plans
 - 12-29 23:35 · 存储 · SanDisk: The Right Time To Buy At 3x P/E As NBMs Secure The Future (Upgrade) (SNDK)
-- 12-29 23:24 · 具身智能 · Ondas Eyes More Military Robotics Orders In 2027 After $15M Contract Win — CEO Eric Brock Sees ‘Significant Growth Opportunity’
 
 ## 利空线索
 
