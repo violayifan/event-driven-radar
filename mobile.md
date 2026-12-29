@@ -35,14 +35,14 @@
 
 ## 利多线索
 
+- 12-29 23:52 · 大模型 · Claude Team Migration Service Launched by Strategized.ai for Owners Outgrowing Personal Claude Plans
 - 12-29 23:35 · 存储 · SanDisk: The Right Time To Buy At 3x P/E As NBMs Secure The Future (Upgrade) (SNDK)
 - 12-29 23:24 · 具身智能 · Ondas Eyes More Military Robotics Orders In 2027 After $15M Contract Win — CEO Eric Brock Sees ‘Significant Growth Opportunity’
 - 12-29 23:14 · 存储 · 美股异动&#124; 美光科技(MU.US)跌逾2% 多家机构预警存储涨价周期临近拐点&#95;全球市场&#95;财经
-- 12-29 23:14 · 存储 · 美股异动 &#124; 美光科技(MU.US)跌逾2% 多家机构预警存储涨价周期临近拐点 提供者 智通财经
 
 ## 利空线索
 
 - 12-29 23:45 · 加密资产 · Wall Street Downgraded Coinbase Right After It Landed a Bank Charter. I’m Buying
+- 12-29 23:00 · 加密资产 · The 5 biggest data breaches banks faced in 2026; Coinbase hack part of $10 billion crypto theft surge in 2026—and more in Bankers&#x27; Hours
 - 12-29 23:00 · 网络安全 · When Cloud Outages Become a Cybersecurity Risk
 - 12-29 22:54 · 网络安全 · Eddie Willems: World’s First Known Recipient Of A Ransomware Attack (1989)
-- 12-29 22:40 · 网络安全 · 约39.8万条个人信息泄露！韩国法务部道歉
