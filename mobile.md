@@ -35,10 +35,10 @@
 
 ## 利多线索
 
+- 12-30 01:53 · 量子科技 · Rigetti deploys India&#x27;s largest operational quantum computer
 - 12-30 01:45 · 加密资产 · Metaplanet计划推出比特币奖励信用卡，并投资Nudge
+- 12-30 01:30 · 加密资产 · US Judge Blocks Coinbase and Kalshi Stock Perpetuals Weeks After Launch
 - 12-30 01:23 · 芯片与制造 · AI需求推高芯片成本 台积电拟明年先进制程涨价5%至10%
-- 12-30 01:00 · 具身智能 · 元点M1人形机器人5000台量产下线 工厂仍需大量人工
-- 12-30 01:00 · 网络安全 · GDC Chamber of Commerce hosts &quot;Stay Alert, Stay Secure – Cybersecurity!”
 
 ## 利空线索
 
