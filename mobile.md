@@ -44,7 +44,7 @@
 
 ## 利空线索
 
+- 12-30 05:56 · 加密资产 · U.S. Court Halts Single-Stock Derivatives Trading on Kalshi, Coinbase
 - 12-30 04:26 · 网络安全 · Google Gemini AI Model Code Stolen in Cybersecurity Breach
 - 12-30 04:21 · 加密资产 · Coinbase Stock Drops After Judge Halts Stock Perpetuals Trading
 - 12-30 04:08 · 加密资产 · CFTC Overstepped in Approving Stock Perps, Judge Rules, Halting Kalshi and Coinbase Bets
-- 12-30 03:46 · 网络安全 · Singapore Pools 数据泄露影响约 49.4 万人
