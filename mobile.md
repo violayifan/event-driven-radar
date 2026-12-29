@@ -42,7 +42,7 @@
 
 ## 利空线索
 
+- 12-29 23:45 · 加密资产 · Wall Street Downgraded Coinbase Right After It Landed a Bank Charter. I’m Buying
 - 12-29 23:00 · 网络安全 · When Cloud Outages Become a Cybersecurity Risk
 - 12-29 22:54 · 网络安全 · Eddie Willems: World’s First Known Recipient Of A Ransomware Attack (1989)
 - 12-29 22:40 · 网络安全 · 约39.8万条个人信息泄露！韩国法务部道歉
-- 12-29 22:31 · 网络安全 · 约39.8万条外国人信息泄露，韩国出入境网站被“黑”
