@@ -35,10 +35,10 @@
 
 ## 利多线索
 
+- 12-30 03:11 · 加密资产 · Judge blocks U.S. approval of single-stock bets on Kalshi, Coinbase and Bitnomial
 - 12-30 02:46 · 具身智能 · Israeli military launches robotics branch, aims for 1mln drones
 - 12-30 02:30 · 具身智能 · New Partnership Develops Brain-Controlled Humanoid Robot
 - 12-30 02:10 · 能源与电力 · 股市必读：中国核电新发布《中国核电关于江苏徐圩核能供热发电厂一期工程2号机组浇筑核岛第一罐混凝土的公告》
-- 12-30 01:53 · 量子科技 · Rigetti deploys India&#x27;s largest operational quantum computer
 
 ## 利空线索
 
