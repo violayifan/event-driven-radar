@@ -37,14 +37,14 @@
 
 ## 利多线索
 
+- 12-30 07:51 · 具身智能 · 1X Ships First Neo Humanoid Robots, 2 Days Ahead Of Deadline
 - 12-30 07:15 · 大模型 · Anthropic, OpenAI, Google and Meta post $200,000+ jobs to win over residents near their data centers
 - 12-30 06:21 · 芯片与制造 · 谷歌预计2027年AI芯片产量追平英伟达 Meta敲定TPU算力订单
 - 12-30 06:18 · 量子科技 · Stock Market Today, Dec. 29: Rigetti Rises on Deployment of India&#x27;s Largest Working Quantum System
-- 12-30 06:10 · 云与算力 · Greek Engineer’s Team Wins Microsoft and Anthropic AI Competition in Silicon Valley
 
 ## 利空线索
 
 - 12-30 06:42 · 加密资产 · Stock perps halted at Coinbase and Kalshi: what US traders need to know
+- 12-30 06:30 · 加密资产 · US judge halts single-stock perpetuals on Kalshi, Coinbase, Bitnomial
 - 12-30 05:56 · 加密资产 · U.S. Court Halts Single-Stock Derivatives Trading on Kalshi, Coinbase
 - 12-30 05:54 · 加密资产 · Judge Halts Stock Perpetuals Approvals at Coinbase, Kalshi and Bitnomial
-- 12-30 04:26 · 网络安全 · Google Gemini AI Model Code Stolen in Cybersecurity Breach
