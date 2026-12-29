@@ -19,10 +19,10 @@
 <header><div class="wrap">
 <div class="brand"><svg viewBox="0 0 44 44" aria-hidden="true" fill="none" stroke="#9ec9ff" stroke-width="1.6"><circle cx="22" cy="22" r="19"/><circle cx="22" cy="22" r="11" stroke-dasharray="12 4"/><path d="M22 22 38 6" stroke="#fff" stroke-width="2.4"/><circle cx="22" cy="22" r="3" fill="#fff"/><circle cx="10" cy="29" r="2.6" fill="#75e8cf"/></svg><div><b>事件驱动雷达</b><small>EVENT DRIVEN RADAR</small></div></div>
 <nav aria-label="主导航"><button data-page="today">今日组合</button><button data-page="portfolio">模拟组合</button><button data-page="ledger">调仓记录</button><button data-page="news">新闻雷达</button><button data-page="heat">热点回放</button><button data-page="events">事件复盘</button></nav>
-<div class="actions"><div id="status" class="status" aria-live="polite">正在连接</div><button id="refresh" class="reload">↻ 刷新</button></div>
+<div class="actions"><div id="status" class="status" aria-live="polite">正在连接</div><button id="refresh" class="reload" title="立即读取最新发布的快照">↻ 刷新</button></div>
 </div></header>
 <div class="wrap"><div id="alert" class="state" role="status" hidden></div><main id="app"><p class="loading">正在读取最新发布的模拟账本…</p></main>
-<footer class="foot"><div class="line"><span id="stamp"></span><a href="https://github.com/violayifan/event-driven-radar/actions/workflows/radar.yml" target="_blank" rel="noopener">更新任务 · 手动运行 ↗</a></div><p>页面每分钟检查一次，云端计划每 5 分钟采集，可能延迟。模拟调仓按当地收盘生成，下一开盘的成交在日线完成后确认。时间均为新加坡时间，行情日期按当地市场。</p><p>行业篮子和空头使用价格代理，未计借券、资金费及基差。仅供模拟跟踪，无实盘下单。</p></footer></div>
+<footer class="foot"><div class="line"><span id="stamp"></span><a href="https://github.com/violayifan/event-driven-radar/actions/workflows/radar.yml" target="_blank" rel="noopener">更新任务 · 手动运行 ↗</a></div><p>页面每分钟检查，手动刷新读取最近快照。云端计划每 5 分钟采集，可能延迟。模拟调仓按当地收盘生成，下一开盘的成交在日线完成后确认。时间均为新加坡时间，行情日期按当地市场。</p><p>行业篮子和空头使用价格代理，未计借券、资金费及基差。仅供模拟跟踪，无实盘下单。</p></footer></div>
 <script>
 'use strict';
 const $=id=>document.getElementById(id), M={all:'全市场',cn:'A 股',hk:'港股',us:'美股'}, B={joint:'多空组合',long:'只多',short:'只空'};
@@ -98,13 +98,17 @@ function modes(s){
 }
 function trades(a,history){
  let rows=(history?a.log:a.plan);
- let fields=history?['日期','标的','操作','成交价','本地仓位变化','净损益¹','结果','原因']:['标的','计划','当前 → 预计仓位','计划生成','触发原因','关联消息'];
+ let fields=history?['日期','标的','操作','成交价','本地仓位变化','净损益¹','结果','原因']:['标的','计划','当前 → 预计仓位','计划生成','触发原因','消息范围'];
  return table(fields,rows.map(o=>{
   let change=pct(o.fromWeight)+' → '+pct(o.toWeight);
   let side='<span class="tag '+(['买入','加仓','平空'].includes(o.op)?'up':'down')+'">'+esc(o.op)+'</span>';
-  let source=link(o.url)?'<a href="'+link(o.url)+'" target="_blank" rel="noopener noreferrer" title="'+esc(o.headline)+'">原文 ↗</a>':'—';
+  const item=D.news.find(r=>r.url===o.url),named=item?.hits.includes(o.s);
+  const context=D.markets[o.m].today.stocks.find(v=>v.s===o.s)?.context;
+  const label=item?(named?'点名报道':'主题报道'):'关联原文';
+  const message=(!history&&context&&o.op==='买入'&&o.why==='事件与量价确认')?'主题热度与量价确认':o.why;
+  let source=link(o.url)?'<a href="'+link(o.url)+'" target="_blank" rel="noopener noreferrer" title="'+esc(o.headline)+'">'+label+' ↗</a>':'—';
   return history?[o.date,name(o.s,o.m),side,o.status==='成交'?num(o.price,3):'—',change,o.pnl==null?'—':pct(o.pnl,true),esc(o.status),esc(o.why)+' '+(source==='—'?'':source)]:
-   [name(o.s,o.m),side,change,sg(o.seen),esc(o.why),source];
+   [name(o.s,o.m),side,change,sg(o.seen),esc(message),source];
  }),history?'尚无成交或受限记录<small>开盘执行后，待当地日线完成再确认结果。</small>':'当前没有待执行调仓<small>下一次当地收盘复核后更新，触发条件未满足时保留原仓位。</small>');
 }
 function portfolio(s){
@@ -149,7 +153,7 @@ function news(s){
  let filtered=D.news.filter(r=>(!s.topic||r.topics.includes(s.topic))&&(!s.stock||r.hits.includes(s.stock))&&(s.market==='all'||r.hits.some(k=>D.stocks[k].m===s.market))&&(!s.q||[r.title,r.source,...r.hits.flatMap(k=>[k,D.stocks[k].name])].join(' ').toLowerCase().includes(s.q.toLowerCase())));
  const options=(map,k)=>Object.entries(map).map(([a,b])=>'<option value="'+esc(a)+'" '+(a===s[k]?'selected':'')+'>'+esc(b)+'</option>').join('');
  const names=Object.fromEntries(Object.entries(D.stocks).filter(([k,v])=>s.market==='all'||v.m===s.market).map(([k,v])=>[k,v.name+' · '+k.slice(2).split('.')[0]]));
- return '<div class="heading"><div><h1>新闻雷达</h1><span class="muted">筛选到 '+filtered.length+' 条 · 标题方向仅作线索</span></div>'+pill(M,'market',s.market)+'</div>'+
+ return '<div class="heading"><div><h1>新闻雷达</h1><span class="muted">最近 '+D.news.length+' 条中匹配 '+filtered.length+' 条 · 标题方向仅作线索</span></div>'+pill(M,'market',s.market)+'</div>'+
  '<div class="filters"><select id="topic" aria-label="行业">'+options({'':'全部行业',...D.topics},'topic')+'</select><select id="stock" aria-label="关联个股">'+options({'':'全部个股',...names},'stock')+'</select><input type="search" id="query" placeholder="搜索标题、来源或代码" aria-label="搜索消息" maxlength="90" value="'+esc(s.q)+'"><button data-clear="1">重置</button></div>'+
  '<div class="jump">'+[[1,"利多"],[-1,"利空"],[0,"待确认"]].map(([i,n])=>btn('jump',i,n+' '+filtered.filter(r=>r.tone===i).length)).join('')+'</div><div class="twocol">'+[1,-1].map(i=>newsBlock(filtered.filter(x=>x.tone===i),i)).join('')+'</div>'+newsBlock(filtered.filter(x=>!x.tone),0);
 }
@@ -166,7 +170,7 @@ function today(s){
   let info=D.markets[m],b=info.today;
   return '<div class="panel"><div class="line"><h2>'+M[m]+' <span class="tag">'+b.regime+'</span></h2><small>'+info.date+' 收盘</small></div><div class="line"><span>'+esc(b.bench)+' · 近 5 日</span>'+dataPct(b.change)+'</div><div class="balance"><span style="width:'+100*b.breadth+'%"></span></div><div class="line"><small>站上 20 日线 '+pct(b.breadth)+'</small><small>'+info.eligible+' 只参与评分</small></div></div>';
  }).join('')+'</div>';
- html+='<section class="panel"><div class="heading2"><div><h2>下一开盘计划 <span class="count">· '+a.plan.length+' 笔</span></h2><small>按各市场独立本金计算</small></div>'+pill(B,'mode',s.mode)+'</div>'+trades(a,false)+'<div class="line"><span class="muted">持仓 '+a.pos.length+' 项　可用现金 '+pct(a.free)+'　净敞口 '+pct(a.net)+'</span><button class="link" data-page="portfolio">查看模拟组合 →</button></div></section>';
+ html+='<section class="panel"><div class="heading2"><div><h2>下一开盘计划 <span class="count">· '+a.plan.length+' 笔</span></h2><small>按各市场独立本金计算。主题报道仅指行业线索，不代表个股取得订单。</small></div>'+pill(B,'mode',s.mode)+'</div>'+trades(a,false)+'<div class="line"><span class="muted">持仓 '+a.pos.length+' 项　可用现金 '+pct(a.free)+'　净敞口 '+pct(a.net)+'</span><button class="link" data-page="portfolio">查看模拟组合 →</button></div></section>';
  const sort=s.sort||'quality';
  const opts={quality:'多头质量',short:'空头信号',heat:'事件热度',strength:'个股强度',relative:'五日超额',r5:'五日涨幅',gap:'均线偏离'};
  const orderKey=s.mode==='short'&&!s.sort?'short':sort;
