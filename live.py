@@ -2,7 +2,7 @@
 from datetime import date, datetime, timedelta
 from pathlib import Path
 import json
-import shutil
+from html import escape
 from wire import POOL, MARKETS, THEMES, UTC, SG, batch, quote, clock, market, cutoff, collect_news
 from signals import screen
 from tracking import watchlist, archive, clusters, reactions
@@ -12,7 +12,8 @@ from paper import MODES, new_account, settle, schedule
 POLICY='position/stage/flat/40/blend.both.25/risk/month'
 VERSION='a3d809f2'
 STATE=Path('paper-state.json')
-NEWS=Path('site/news.json')
+SITE=Path('site')
+NEWS=SITE/'news.json'
 
 def load(path,default):
     return json.loads(path.read_text(encoding='utf-8')) if path.exists() else default
@@ -79,6 +80,67 @@ def view(state,rows,health,at):
         topics={k:v[0] for k,v in THEMES.items()},stocks=POOL,
         news=[{k:r[k] for k in ('title','url','source','seen','published','topics','hits','tone','kind')} for r in rows[:800]])
 
+
+def brief(data):
+    """Keep the initial portfolio usable without a second request."""
+    markets={}
+    for m,info in data['markets'].items():
+        accounts={}
+        for k,b in info['books'].items():
+            accounts[k]=dict(b,log=b['log'][-12:],logCount=len(b['log']))
+            for unused in ('weights','used','exits'):
+                accounts[k].pop(unused,None)
+        markets[m]=dict(info,books=accounts)
+    subset=[n for direction in (1,-1,0) for n in [r for r in data['news'] if r['tone']==direction][:6]]
+    links={o.get('url') for info in markets.values() for b in info['books'].values() for o in b['pending']}
+    subset.extend(n for n in data['news'] if n['url'] in links and n not in subset)
+    return dict(version=data['version'],asof=data['asof'],start=data['start'],lite=True,markets=markets,
+                topics=data['topics'],stocks=data['stocks'],health=data['health'],news=subset,newsCount=len(data['news']))
+
+def quick_lines(data,k):
+    for m,info in data['markets'].items():
+        book=info['books'][k]
+        stamp=datetime.fromisoformat(info['asof']).astimezone(SG).strftime('%m-%d %H:%M')
+        yield f"{MARKETS[m][0]} · {info['date']} 收盘 · 复核 {stamp} · 净值 {book['nav']:.4f} · 持仓 {len(book['positions'])} 项"
+        def name(s):
+            return data['topics'][s[1:]]+'篮子' if s.startswith('@') else data['stocks'][s]['name']+' '+s[2:].split('.')[0]
+        for s,p in book['positions'].items():
+            yield f"持有 {name(s)} · 本地权重 {p['weight']:+.2%} · 浮动收益 {p['return']:+.2%}"
+        for o in book['pending']:
+            yield f"待执行 {o['op']} {name(o['s'])} · 本地仓位 {o['fromWeight']:.2%} → {o['toWeight']:.2%}"
+        if not book['pending']:
+            yield '暂无待执行调仓'
+
+def publish_views(data,out):
+    fast=brief(data)
+    text=encode(fast)
+    # Inert JSON in HTML cannot be allowed to terminate its own script tag.
+    bootstrap=text.replace('<',r'\u003c').replace('>',r'\u003e').replace('&',r'\u0026')
+    stamp=datetime.fromisoformat(data['asof']).astimezone(SG).strftime('%Y-%m-%d %H:%M')
+    preview='<h1>今日组合 · 多空</h1><small>云端 '+stamp+' · 新加坡时间</small>'
+    preview+=''.join('<p>'+escape(line)+'</p>' for line in quick_lines(fast,'joint'))
+    page=(SITE/'index.html').read_text(encoding='utf-8')
+    page=page.replace('<!--fallback-->',preview).replace('<!--snapshot-->',bootstrap)
+    (out/'index.html').write_text(page,encoding='utf-8')
+    (out/'brief.json').write_text(text,encoding='utf-8')
+    (out/'live.json').write_text(encode(data),encoding='utf-8')
+    # The plain GitHub view is readable even when the Pages host is inaccessible.
+    lines=['# 事件驱动雷达 · 手机简版','',
+           '模拟账户，按新加坡时间显示复核时间。待执行计划不计入持仓。','',
+           '[完整看板](https://violayifan.github.io/event-driven-radar/) · [最近更新时间和任务](https://github.com/violayifan/event-driven-radar/actions/workflows/radar.yml)']
+    for k,label in [('joint','多空组合'),('long','只多'),('short','只空')]:
+        lines+=['','## '+label,'']
+        lines.extend('- '+escape(line) for line in quick_lines(fast,k))
+    for sign,label in [(1,'利多线索'),(-1,'利空线索')]:
+        lines+=['','## '+label,'']
+        for r in [n for n in fast['news'] if n['tone']==sign][:4]:
+            when=datetime.fromisoformat(r['published']).astimezone(SG).strftime('%m-%d %H:%M')
+            title=escape(' '.join(r['title'].split()))
+            for mark in ('\\','[',']','*','_','\x60','@','|'):
+                title=title.replace(mark,'&#'+str(ord(mark))+';')
+            lines.append('- '+when+' · '+data['topics'][r['topics'][0]]+' · '+title)
+    Path('mobile.md').write_text('\n'.join(lines)+'\n',encoding='utf-8')
+
 def publish():
     at=datetime.now(UTC).replace(microsecond=0)
     state=load(STATE,dict(policy=POLICY,start=at.isoformat(),markets={}))
@@ -100,13 +162,11 @@ def publish():
         raise ValueError('Incomplete snapshot')
     out=Path('public')
     out.mkdir(exist_ok=True)
-    snapshot=encode(view(state,rows,health,at))
+    publish_views(view(state,rows,health,at),out)
     archive=encode(rows)
     payload=encode(state)
     STATE.write_text(payload,encoding='utf-8')
     NEWS.write_text(archive,encoding='utf-8')
-    (out/'live.json').write_text(snapshot,encoding='utf-8')
-    shutil.copyfile('site/index.html',out/'index.html')
     print('paper',VERSION,health,'news',len(rows),'sessions',{m:v['date'] for m,v in state['markets'].items()})
 
 if __name__=='__main__':

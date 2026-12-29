@@ -4,14 +4,20 @@ on:
     workflows: ['Event radar']
     types: [requested]
     branches: [main]
+  workflow_dispatch:
+    inputs:
+      source:
+        description: Radar run to check after the wait
+        required: true
+        type: string
 permissions: {}
 concurrency:
-  group: radar-refresh-check
+  group: radar-refresh-check-${{ inputs.source || github.event.workflow_run.id }}
   cancel-in-progress: true
 
 jobs:
   check:
-    if: github.event.workflow_run.head_repository.full_name == github.repository
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || github.event.workflow_run.head_repository.full_name == github.repository)
     runs-on: ubuntu-latest
     timeout-minutes: 2
     # GitHub waits 5 minutes before allocating a runner. Never check out or run source code here.
@@ -24,7 +30,7 @@ jobs:
       - name: Request one missing refresh, only for a quiet main branch
         env:
           GH_TOKEN: ${{ github.token }}
-          SOURCE_RUN: ${{ github.event.workflow_run.id }}
+          SOURCE_RUN: ${{ inputs.source || github.event.workflow_run.id }}
         run: |
           set -euo pipefail
           endpoint="repos/$GITHUB_REPOSITORY/actions/workflows/radar.yml"
@@ -41,5 +47,10 @@ jobs:
             echo "Skipped: superseded, running, cancelled, early, or retry budget exhausted."
             exit 0
           fi
-          gh api --method POST "$endpoint/dispatches" -f ref=main
-          echo "Requested one main refresh after a missed time slot."
+          # A bot's dispatch may not emit another workflow_run.requested event.
+          next=$(gh api --method POST "$endpoint/dispatches" -H 'X-GitHub-Api-Version: 2022-11-28' \
+            -f ref=main -F return_run_details=true --jq '.workflow_run_id')
+          [[ "$next" =~ ^[0-9]+$ ]]
+          echo "Requested main refresh $next. Only this run can arm its successor."
+          gh api --method POST "repos/$GITHUB_REPOSITORY/actions/workflows/refresh-watch.yml/dispatches" \
+            -f ref=main -f "inputs[source]=$next"
