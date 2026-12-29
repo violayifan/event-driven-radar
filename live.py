@@ -5,6 +5,7 @@ import json
 import shutil
 from wire import POOL, MARKETS, THEMES, UTC, SG, batch, quote, clock, market, cutoff, collect_news
 from signals import screen
+from tracking import watchlist, archive, clusters, reactions
 from industry import calculate, context
 from paper import MODES, new_account, settle, schedule
 
@@ -55,6 +56,7 @@ def advance(state,raw,news,now):
             for book in [*info['references'].values(),*info['books'].values()]:
                 settle(book,m,d,local,yesterday,groups)
             active=screen(m,ds[:j+1],px,news,at,info['histories'])
+            info['today']=watchlist(m,active,px,ds[:j+1])
             info['risks']=(info['risks']+[sorted({POOL[s]['topic'] for s,x in active.items() if x.short})])[-21:]
             # Never synthesize a recommendation for a session missed during an outage.
             if d==ds[-1]:
@@ -64,11 +66,16 @@ def advance(state,raw,news,now):
                     schedule(info['books'][k],info['references'][k],k,m,now,active,groups,month,macro,goals)
             info.update(date=d,asof=now.isoformat(),quotes=len(local),eligible=len(active),
                         missing=sorted(s for s in POOL if market(s)==m and s not in local))
+    state['tracking']=archive(px,dates,now)
+    state['reactions']=reactions(px,dates,news)
     return state
 
 def view(state,rows,health,at):
     markets={m:{k:v for k,v in info.items() if k not in ('references','histories','risks')} for m,info in state['markets'].items()}
-    return dict(version=VERSION,start=state['start'],asof=at.isoformat(),markets=markets,health=health,
+    events=clusters(rows)
+    for event in events:
+        event['reaction']=state.get('reactions',{}).get(event['s']+event['seen'])
+    return dict(**state['tracking'],events=events,version=VERSION,start=state['start'],asof=at.isoformat(),markets=markets,health=health,
         topics={k:v[0] for k,v in THEMES.items()},stocks=POOL,
         news=[{k:r[k] for k in ('title','url','source','seen','published','topics','hits','tone','kind')} for r in rows[:800]])
 
