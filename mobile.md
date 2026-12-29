@@ -42,7 +42,7 @@
 
 ## 利空线索
 
+- 12-30 01:58 · 加密资产 · Court Halts Single-Stock Perp Trading on Kalshi, Coinbase
 - 12-30 00:50 · 存储 · Sandisk: Waiting For Clearer NAND Pricing Signals (Rating Downgrade)
 - 12-30 00:44 · 网络安全 · ‘Cybersecurity issue’ halts online payments for parking citations, permits
 - 12-30 00:20 · 网络安全 · 谷歌称黑客在数据泄露事件中窃取了两个 Gemini 人工智能模型的代码后，Alphabet 股价下跌
-- 12-30 00:11 · 网络安全 · Google says attacker stole code of Gemini AI models in cyber breach
