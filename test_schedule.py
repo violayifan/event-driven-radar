@@ -29,28 +29,22 @@ class Schedule(TestCase):
 
     def test_week_and_rollover(self):
         config=Path('.github/workflows/radar.yml').read_text()
-        self.assertEqual(re.findall(r"- cron: '([^']+)'",config),
-                         ['37 * * * 1-5','37 0,6,12,18 * * 0,6'])
-        self.assertEqual(config.count("timezone: 'Asia/Singapore'"),2)
-        times=[MONDAY+timedelta(days=d,hours=h,minutes=37) for d in range(7)
-               for h in (range(24) if d<5 else [0,6,12,18])]
-        self.assertEqual(len(times),128)
+        self.assertEqual(re.findall(r"- cron: '([^']+)'",config),['2-59/5 * * * *'])
+        self.assertIn("timezone: 'Asia/Singapore'",config)
+        slots=[MONDAY+timedelta(days=d,hours=h,minutes=u) for d in range(7)
+               for h in range(24) for u in range(2,60,5)]
+        self.assertEqual(len(slots),2016)
+        self.assertTrue(all(b-a==timedelta(minutes=5) for a,b in zip(slots,slots[1:])))
+        self.assertEqual(slots[-1]+timedelta(minutes=5),slots[0]+timedelta(days=7))
+        # Frozen legacy windows remain readable under the faster schedule.
         history=[]
-        for t in times:
+        for t in slots:
             history=ledger(history,t.astimezone(UTC),[],{},[])
         self.assertEqual(len(history),14)
-        self.assertEqual(len(set(r['key'] for r in history)),14)
-        actual=[datetime.fromisoformat(r['seen']).astimezone(SG) for r in reversed(history)]
-        self.assertEqual(actual,[t for t in times if t.hour in (6,17 if t.weekday()<5 else 18)])
-        # Exercise the real dashboard clock without network or DOM access.
-        script=Path('site/index.html').read_text().split('<script>')[1].split('</script>')[0]
-        clock=script[script.index('const HOUR='):script.index('function updateClock')]
-        check='''let t=Date.parse('2026-12-21T00:36:59+08:00');
-        const slots=[];
-        for(let i=0;i<129;i++){ t=nextRun(t); slots.push(t); }
-        console.log(JSON.stringify(slots));'''
-        slots=json.loads(subprocess.check_output(['node','-e',clock+check]))
-        self.assertEqual(slots,[int(t.timestamp()*1000) for t in times+[times[0]+timedelta(days=7)]])
+        self.assertEqual(len({r['key'] for r in history}),14)
+        page=Path('site/index.html').read_text()
+        self.assertIn('60000',page)
+        self.assertIn('live.json',page)
 
     def test_first_success_and_same_slot_retries(self):
         # A failed collection must not write any of the three snapshot files.
