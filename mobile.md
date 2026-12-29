@@ -35,14 +35,14 @@
 
 ## 利多线索
 
+- 12-30 02:30 · 具身智能 · New Partnership Develops Brain-Controlled Humanoid Robot
 - 12-30 02:10 · 能源与电力 · 股市必读：中国核电新发布《中国核电关于江苏徐圩核能供热发电厂一期工程2号机组浇筑核岛第一罐混凝土的公告》
 - 12-30 01:53 · 量子科技 · Rigetti deploys India&#x27;s largest operational quantum computer
 - 12-30 01:45 · 加密资产 · Metaplanet计划推出比特币奖励信用卡，并投资Nudge
-- 12-30 01:30 · 加密资产 · US Judge Blocks Coinbase and Kalshi Stock Perpetuals Weeks After Launch
 
 ## 利空线索
 
+- 12-30 02:30 · 加密资产 · Federal Judge Halts Single-Stock Perpetuals Trading on Coinbase, Kalshi, Bitnomial
 - 12-30 02:11 · 加密资产 · Single-Stock Perpetual Trading on Coinbase, Kalshi Halted by Federal Judge
 - 12-30 01:58 · 加密资产 · Court Halts Single-Stock Perp Trading on Kalshi, Coinbase
 - 12-30 00:50 · 存储 · Sandisk: Waiting For Clearer NAND Pricing Signals (Rating Downgrade)
-- 12-30 00:44 · 网络安全 · ‘Cybersecurity issue’ halts online payments for parking citations, permits
