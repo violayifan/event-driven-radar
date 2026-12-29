@@ -35,10 +35,10 @@
 
 ## 利多线索
 
+- 12-30 01:23 · 芯片与制造 · AI需求推高芯片成本 台积电拟明年先进制程涨价5%至10%
 - 12-30 01:00 · 具身智能 · 元点M1人形机器人5000台量产下线 工厂仍需大量人工
 - 12-30 01:00 · 网络安全 · GDC Chamber of Commerce hosts &quot;Stay Alert, Stay Secure – Cybersecurity!”
 - 12-30 00:46 · 存储 · NAND Prices Could Fall 8% and Micron May Deal With It Better Than Sandisk - Micron Technology (NASDAQ:MU)
-- 12-30 00:05 · 具身智能 · 全球首个！中国消费级人形机器人量产再突破：元点M1累计交付5000台
 
 ## 利空线索
 
