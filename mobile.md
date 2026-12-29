@@ -37,10 +37,10 @@
 
 ## 利多线索
 
+- 12-30 06:18 · 量子科技 · Stock Market Today, Dec. 29: Rigetti Rises on Deployment of India&#x27;s Largest Working Quantum System
+- 12-30 06:10 · 云与算力 · Greek Engineer’s Team Wins Microsoft and Anthropic AI Competition in Silicon Valley
 - 12-30 05:54 · 加密资产 · Judge Freezes Stock Perpetuals Approvals at Coinbase
 - 12-30 05:15 · 加密资产 · 比特币：Metaplanet推出可累积BTC的卡片
-- 12-30 04:49 · 量子科技 · Rigetti Stock Soars After Major Quantum Computing Breakthrough in India
-- 12-30 04:20 · 具身智能 · Agility Robotics has over $300M in Digit orders while Tesla has yet to sell Optimus
 
 ## 利空线索
 
