@@ -35,14 +35,14 @@
 
 ## 利多线索
 
+- 12-30 01:00 · 具身智能 · 元点M1人形机器人5000台量产下线 工厂仍需大量人工
 - 12-30 01:00 · 网络安全 · GDC Chamber of Commerce hosts &quot;Stay Alert, Stay Secure – Cybersecurity!”
 - 12-30 00:46 · 存储 · NAND Prices Could Fall 8% and Micron May Deal With It Better Than Sandisk - Micron Technology (NASDAQ:MU)
 - 12-30 00:05 · 具身智能 · 全球首个！中国消费级人形机器人量产再突破：元点M1累计交付5000台
-- 12-29 23:52 · 大模型 · Claude Team Migration Service Launched by Strategized.ai for Owners Outgrowing Personal Claude Plans
 
 ## 利空线索
 
 - 12-30 00:50 · 存储 · Sandisk: Waiting For Clearer NAND Pricing Signals (Rating Downgrade)
 - 12-30 00:44 · 网络安全 · ‘Cybersecurity issue’ halts online payments for parking citations, permits
 - 12-30 00:20 · 网络安全 · 谷歌称黑客在数据泄露事件中窃取了两个 Gemini 人工智能模型的代码后，Alphabet 股价下跌
-- 12-29 23:45 · 加密资产 · Wall Street Downgraded Coinbase Right After It Landed a Bank Charter. I’m Buying
+- 12-30 00:11 · 网络安全 · Google says attacker stole code of Gemini AI models in cyber breach
