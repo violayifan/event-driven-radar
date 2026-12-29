@@ -1,0 +1,45 @@
+name: Radar refresh check
+on:
+  workflow_run:
+    workflows: ['Event radar']
+    types: [requested]
+    branches: [main]
+permissions: {}
+concurrency:
+  group: radar-refresh-check
+  cancel-in-progress: true
+
+jobs:
+  check:
+    if: github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    # GitHub waits 5 minutes before allocating a runner. Never check out or run source code here.
+    environment:
+      name: radar-refresh-5m
+      deployment: false
+    permissions:
+      actions: write
+    steps:
+      - name: Request one missing refresh, only for a quiet main branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_RUN: ${{ github.event.workflow_run.id }}
+        run: |
+          set -euo pipefail
+          endpoint="repos/$GITHUB_REPOSITORY/actions/workflows/radar.yml"
+          runs=$(gh api "$endpoint/runs?branch=main&per_page=100" --jq '.workflow_runs | map({id,event,status,conclusion,created_at})')
+          ready=$(jq -r --arg id "$SOURCE_RUN" '
+            (.[0].id|tostring) == $id and
+            .[0].status == "completed" and
+            (.[0].conclusion == "success" or .[0].conclusion == "failure" or .[0].conclusion == "timed_out") and
+            (now - (.[0].created_at|fromdateiso8601) >= 295) and
+            (.[0:96] | any(.event == "push" or .event == "schedule")) and
+            (.[0:3] | any(.conclusion == "success"))
+          ' <<< "$runs")
+          if [[ "$ready" != true ]]; then
+            echo "Skipped: superseded, running, cancelled, early, or retry budget exhausted."
+            exit 0
+          fi
+          gh api --method POST "$endpoint/dispatches" -f ref=main
+          echo "Requested one main refresh after a missed time slot."
