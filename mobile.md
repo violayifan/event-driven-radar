@@ -42,7 +42,7 @@
 
 ## 利空线索
 
+- 12-30 04:26 · 网络安全 · Google Gemini AI Model Code Stolen in Cybersecurity Breach
 - 12-30 04:21 · 加密资产 · Coinbase Stock Drops After Judge Halts Stock Perpetuals Trading
 - 12-30 04:08 · 加密资产 · CFTC Overstepped in Approving Stock Perps, Judge Rules, Halting Kalshi and Coinbase Bets
 - 12-30 03:05 · 网络安全 · ‘Greater autonomy must not mean diminished oversight’: Deepfakes, AI agents and cyber threats that defined ...
-- 12-30 02:56 · 加密资产 · 今日加密货币新闻：Mt. Gox转移16.6亿美元，Strategy暂停买入比特币
