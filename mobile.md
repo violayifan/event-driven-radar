@@ -37,10 +37,10 @@
 
 ## 利多线索
 
+- 12-30 05:54 · 加密资产 · Judge Freezes Stock Perpetuals Approvals at Coinbase
 - 12-30 05:15 · 加密资产 · 比特币：Metaplanet推出可累积BTC的卡片
 - 12-30 04:49 · 量子科技 · Rigetti Stock Soars After Major Quantum Computing Breakthrough in India
 - 12-30 04:20 · 具身智能 · Agility Robotics has over $300M in Digit orders while Tesla has yet to sell Optimus
-- 12-30 03:54 · 芯片与制造 · Foundry Robotics secures $40 million in debt financing to expand autonomous manufacturing
 
 ## 利空线索
 
