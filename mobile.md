@@ -46,7 +46,7 @@
 
 ## 利空线索
 
+- 12-30 23:55 · 云与算力 · 一般报道 · Coinbase Data Breach Lawsuit Investigation
 - 12-30 23:26 · 网络安全 · 一般报道 · SentinelOne climbs 9% as cybersecurity shares rise on Google AI-code breach (S)
 - 12-30 23:15 · 加密资产 · 一般报道 · 韩国以韩元稳定币风险为由叫停 Naver-Upbit 交易
 - 12-30 23:05 · 存储 · 一般报道 · Sandisk: Rising DRAM Costs Are Less Of A Threat Than Falling NAND Prices (SNDK)
-- 12-30 22:37 · 存储 · 一般报道 · Sandisk Stock Is Down 70% As Flash Prices Could Drop 8% Next Quarter
