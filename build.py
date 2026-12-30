@@ -93,18 +93,8 @@ def build(now):
     start=(day-timedelta(days=61)).isoformat()
     news=merge_news(read('news.json',[]),[x for g in feeds.values() for x in g],now)
     groups=clusters(news)
-    stories=json.loads(Path('events.json').read_text())
+    stories=[]
     samples={'hot':[],'normal':[]}
-    for story in stories:
-        for step in story['steps']:
-            step['windows']=[]
-            if step['date']<start:
-                continue
-            for target in step.get('targets',[]):
-                w=event_window(px,story['topic'],step,target)
-                step['windows'].append(w)
-                if w.get('trade') and step['tone']>=0:
-                    samples['hot' if w['d0']>=7 else 'normal'].append(w['trade'])
     for g in groups:
         s=g['symbol']
         d=first_session(s,datetime.fromisoformat(g['seen']),px[MARKETS[market(s)][1]])
@@ -131,4 +121,5 @@ def build(now):
 
 
 if __name__=='__main__':
-    build(datetime.now(UTC).replace(microsecond=0))
+    from live import publish
+    publish()
