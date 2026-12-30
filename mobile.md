@@ -46,7 +46,7 @@
 
 ## 利空线索
 
+- 12-30 20:02 · 存储 · 一般报道 · Micron Stock Forecast: MU Loses $774.99 as DRAM Price Gains Slow
 - 12-30 18:57 · 网络安全 · 一般报道 · Cybersecurity stocks rise after Google AI code breach (OKTA)
 - 12-30 18:22 · 大模型 · 一般报道 · Anthropic Halts Spyware-Style Hidden Device Profiling in Claude Desktop After Discovery
 - 12-30 16:51 · 芯片与制造 · 一般报道 · 勒索组织The Gentlemen宣称窃取台积电、AMD、IBM、日月光、安靠等企业数据
-- 12-30 16:35 · 网络安全 · 一般报道 · Ackman Sounds Cyber Alarm After Google Gemini Breach; CrowdStrike, Palo Alto, Okta Shares Climb
