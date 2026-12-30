@@ -42,6 +42,9 @@ EDGES=[
 # Publication date or original report period. Keep reference research separate
 # from the rolling news feeds. No full reports or subscriber-only material.
 READINGS=[
+ ('crypto','2026-12-18','CoinShares','数字资产周度研究','CoinShares 将比特币的回落放在流动性敏感资产同步承压的背景中。对照 ETF 资金流、美元利率和科技股风险偏好，有助于区分共同冲击与行业消息。','https://coinshares.com/uk/insights/research-data/market-update-18-12-2026/'),
+ ('crypto','2026-12-10','Grayscale','2027 数字资产展望','报告将代币化、价值储藏和 AI 与区块链的交集列为观察方向。核对实际结算和手续费，避免把基础设施试点直接当成利润。','https://research.grayscale.com/reports/2027-digital-asset-outlook-the-future-will-be-tokenized'),
+ ('crypto','2026-11-02','香港金管局','Project Ensemble 试点 · 政策原文','试点将代币化央行货币结算扩展至全天候运作。商业影响需结合参与机构、使用量和支付场景判断。','https://www.hkma.gov.hk/eng/news-and-media/press-releases/2026/11/20261102-5/'),
  ('software','2026-12-14','瑞银','AI 投资的需求验证','瑞银认为，企业扩大部署和新应用可能提高人均 AI 支出。算力租金下降也要求核对需求能否跟上投资计划。','https://www.ubs.com/global/en/wealthmanagement/insights/chief-investment-office/house-view/daily/2026/latest-14122026.html'),
  ('software','2026-11-17','香港金融研究院','金融机构的 AI 应用与治理','研究从辅助功能到自主执行的演进，重点关注金融业的采用、合规和治理。采购评估需纳入可审计性与人工复核。','https://www.hkma.gov.hk/eng/news-and-media/press-releases/2026/11/20261117-3/'),
  ('cloud','2026','香港交易所','从对话走向执行','多步骤智能体需要多次调用模型、协调和读取数据。跟踪算力时需同时观察 CPU、存储与网络。','https://www.hkex.com.hk/News/News-Centre/Equity-Market-Pulse/-/media/3833F3847E8D4F56B14A4ECE0A5AD45A.ashx#page=9'),
