@@ -7,13 +7,15 @@ from wire import POOL, MARKETS, THEMES, UTC, SG, batch, quote, clock, market, cu
 from signals import screen, impact, visible
 from news_rules import eligible, preferred
 from event_match import priority
-from tracking import watchlist, archive, clusters, reactions
+from tracking import watchlist, archive, clusters, reactions, align_timelines
+from timelines import cards, update
 from industry import calculate, context
 from paper import MODES, new_account, settle, schedule
 
 POLICY='position/stage/flat/40/blend.both.25/risk/month'
 VERSION='a3d809f2'
 STATE=Path('paper-state.json')
+EVENTS=Path('events.json')
 SITE=Path('site')
 NEWS=SITE/'news.json'
 
@@ -38,7 +40,7 @@ def validate(raw,state,now):
         if prev and prev not in history:
             raise ValueError('Gap in ledger history '+m)
 
-def advance(state,raw,news,now):
+def advance(state,raw,news,now,registry=None):
     validate(raw,state,now)
     px={s:v[1] for s,v in raw.items()}
     dates={m:sorted(px[v[1]]) for m,v in MARKETS.items()}
@@ -71,6 +73,8 @@ def advance(state,raw,news,now):
                         missing=sorted(s for s in POOL if market(s)==m and s not in local))
     state['tracking']=archive(px,dates,now)
     state['reactions']=reactions(px,dates,news)
+    if registry is not None:
+        align_timelines(registry,px,dates,now)
     return state
 
 def news_cards(rows):
@@ -88,7 +92,7 @@ def news_cards(rows):
     ranked=sorted(result,key=priority,reverse=True)
     return ranked[:800]+[r for r in ranked[800:] if r['tier'].startswith('机构')]
 
-def view(state,rows,health,at):
+def view(state,rows,health,at,registry=None):
     markets={m:{k:v for k,v in info.items() if k not in ('references','histories','risks')} for m,info in state['markets'].items()}
     recent=[x for x in visible(rows,at) if x['age']<7]
     # Display-only intraday evidence. Frozen decisions remain on the local daily clock.
@@ -98,7 +102,7 @@ def view(state,rows,health,at):
     events=clusters(rows)
     for event in events:
         event['reaction']=state.get('reactions',{}).get(event['s']+event['seen'])
-    return dict(**state['tracking'],events=events,version=VERSION,start=state['start'],asof=at.isoformat(),markets=markets,health=health,
+    return dict(baskets=state['tracking']['baskets'],stories=cards(registry,at) if registry else [],events=events,version=VERSION,start=state['start'],asof=at.isoformat(),markets=markets,health=health,
         topics={k:v[0] for k,v in THEMES.items()},stocks=POOL,
         news=news_cards(rows))
 
@@ -145,7 +149,10 @@ def publish_views(data,out):
     page=page.replace('<!--fallback-->',preview).replace('<!--snapshot-->',bootstrap)
     (out/'index.html').write_text(page,encoding='utf-8')
     (out/'brief.json').write_text(text,encoding='utf-8')
-    (out/'live.json').write_text(encode(data),encoding='utf-8')
+    # The review endpoint omits the full headline history. Long-term storage is separate.
+    review=dict(fast,review=True,stories=data['stories'],events=data['events'])
+    (out/'review.json').write_text(encode(review),encoding='utf-8')
+    (out/'live.json').write_text(encode(dict(data,stories=data['stories'][:20])),encoding='utf-8')
     # The plain GitHub view is readable even when the Pages host is inaccessible.
     lines=['# 事件驱动雷达 · 手机简版','',
            '模拟账户，按新加坡时间显示复核时间。待执行计划不计入持仓。','',
@@ -169,22 +176,32 @@ def publish():
     if state['policy']!=POLICY:
         raise ValueError('Unrecognized strategy, do not reset accounts')
     rows,health=collect_news(at,load(NEWS,[]))
+    registry=load(EVENTS,None)
+    # Retire the old list on the first run; never treat its text as observed news.
+    if isinstance(registry,list) or registry is None:
+        registry={'schema':1,'stories':[]}
+    if registry.get('schema')!=1 or not isinstance(registry.get('stories'),list):
+        raise ValueError('Invalid automatic timeline store')
+    initial=not registry.get('initialized')
+    update(registry,rows,at)
     # Avoid refetching all securities between closes and on most closed-market runs.
     due=[v[1] for m,v in MARKETS.items() if cutoff(m,at)>state['markets'].get(m,{}).get('date','')]
     probe=batch(lambda s:quote(s,at),due)
     if len(probe)!=len(due) or any(not v[1] for v in probe.values()):
         raise ValueError('Could not verify expected benchmark')
-    if any(max(v[1])>state['markets'].get(market(s),{}).get('date','') for s,v in probe.items()):
+    if initial or any(max(v[1])>state['markets'].get(market(s),{}).get('date','') for s,v in probe.items()):
         keys=[v[1] for v in MARKETS.values()]+list(POOL)
         raw={**probe,**batch(lambda s:quote(s,at),[s for s in keys if s not in probe])}
         now=datetime.now(UTC).replace(microsecond=0)
-        advance(state,raw,rows,now)
+        advance(state,raw,rows,now,registry)
         at=now
     if set(state['markets'])!=set(MARKETS):
         raise ValueError('Incomplete snapshot')
     out=Path('public')
     out.mkdir(exist_ok=True)
-    publish_views(view(state,rows,health,at),out)
+    publish_views(view(state,rows,health,at,registry),out)
+    EVENTS.write_text(encode(registry),encoding='utf-8')
+    print('automatic timelines',len(registry['stories']))
     archive=encode(rows)
     payload=encode(state)
     STATE.write_text(payload,encoding='utf-8')

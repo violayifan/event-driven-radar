@@ -1,8 +1,6 @@
 """Read-only observations for today's watchlist, rolling leadership and event timelines."""
 from datetime import datetime, timedelta
-from pathlib import Path
 from statistics import median
-import json
 
 from signals import mean
 from news_rules import eligible, origin, preferred, support, stock_tone
@@ -62,7 +60,7 @@ def baskets(px,dates,now):
             result.append(dict(m=m,topic=t,members=names,history=series))
     return result
 
-def window(px,topic,target,anchor):
+def window(px,topic,target,anchor,sign=1):
     m=target if target in MARKETS else market(target)
     names=members(m,topic) if target in MARKETS else [target]
     b=px[MARKETS[m][1]]
@@ -72,8 +70,13 @@ def window(px,topic,target,anchor):
     if i is None:
         return dict(out,note='等待收盘')
     rows=[px.get(s,{}) for s in names]
-    if i<1 or not rows or any(any(d not in r for d in ds[i-1:i+11]) for r in rows):
+    if i<1 or not rows:
         return dict(out,note='缺少完整报价')
+    names=[s for s in names if all(d in px.get(s,{}) for d in ds[i-1:i+11])]
+    if not names:
+        return dict(out,note='缺少完整报价')
+    rows=[px[s] for s in names]
+    out.update(count=len(names),direction=sign,end=ds[-1])
     for j in range(max(6,i-5),min(i+11,len(ds))):
         if not all(all(d in r for d in ds[j-5:j+1]) for r in rows):
             continue
@@ -88,17 +91,49 @@ def window(px,topic,target,anchor):
     out.update(day=d,first=mean(movement(r,d,prev) for r in rows),
                excess=mean(movement(r,d,prev) for r in rows)-movement(b,d,prev),
                latest=mean(movement(r,ds[-1],prev) for r in rows) if all(ds[-1] in r for r in rows) else None)
+    if out['latest'] is not None:
+        out['relative']=out['latest']-movement(b,ds[-1],prev)
+        out['leader']=max(names,key=lambda s:movement(px[s],ds[-1],prev))
+        out['leaderRet']=movement(px[out['leader']],ds[-1],prev)
+    if all(all(d in r for d in ds[i:]) for r in rows):
+        high=1.
+        worst=0.
+        for d in ds[i:]:
+            level=1+mean(movement(r,d,prev) for r in rows)
+            high=max(level,high)
+            worst=min(worst,level/high-1)
+        out['drawdown']=worst
     return out
 
 def archive(px,dates,now):
-    stories=json.loads(Path('events.json').read_text(encoding='utf-8'))
-    for story in stories:
-        for step in story['steps']:
-            step['windows']=[window(px,story['topic'],target,step.get('anchor',step['date']))
-                             for target in step.get('targets',[])]
-        story['topics']=sorted({story['topic']}|{POOL[t]['topic'] for step in story['steps'] for t in step.get('targets',[]) if t in POOL})
-    # A split or a quote revision must never alter the paper ledger via these display-only summaries.
-    return dict(stories=stories,baskets=baskets(px,dates,now))
+    return dict(baskets=baskets(px,dates,now))
+
+def align_timelines(registry,px,dates,now):
+    """Refresh only displayed outcomes, never the trading state or an earlier decision."""
+    def calculate(target,topic,seen,sign):
+        m=target if target in MARKETS else market(target)
+        ds=dates[m]
+        if seen<clock(m,ds[0],True):
+            return None
+        day=next((d for d in ds if clock(m,d,True)>seen),None)
+        if not day:
+            return dict(m=m,target=target,note='等待下一开盘及收盘确认')
+        return window(px,topic,target,day,sign or 1)
+    for story in registry['stories']:
+        if story['windows'] and (now-datetime.fromisoformat(story['latest'])).days>62:
+            continue
+        steps=story['steps']
+        seen=min(datetime.fromisoformat(x['seen']) for x in steps)
+        tone=next((s['tone'] for s in steps if s['tone']),1)
+        line=[calculate(m,story['topic'],seen,tone) for m in MARKETS]
+        if all(line):
+            story['windows']=line
+        for step in steps:
+            observed=datetime.fromisoformat(step['seen'])
+            targets=sorted(step['hits'],key=lambda s:stock_tone(step,s)!=step['tone'])[:3]
+            q=[calculate(s,story['topic'],observed,stock_tone(step,s)) for s in targets if stock_tone(step,s)]
+            if all(q):
+                step['quotes']=q
 
 def clusters(rows):
     groups={}
@@ -135,5 +170,5 @@ def reactions(px,dates,rows):
         m=market(s)
         start=next((d for d in dates[m] if clock(m,d,True)>datetime.fromisoformat(a['seen'])),None)
         if start:
-            windows[s+a['seen']]=window(px,POOL[s]['topic'],s,start)
+            windows[s+a['seen']]=window(px,POOL[s]['topic'],s,start,a['tone'])
     return windows
