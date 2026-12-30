@@ -47,6 +47,6 @@
 ## 利空线索
 
 - 12-30 20:25 · 网络安全 · 一般报道 · Cybersecurity Stocks Climb in Premarket as Google AI Code Theft, RS Group Breach Rattle Investors
+- 12-30 20:16 · 网络安全 · 一般报道 · 新加坡遭网攻致信息泄露事件频发 波及博彩金融医疗等行业
 - 12-30 20:00 · 存储 · 一般报道 · Micron Stock Forecast: MU Loses $774.99 as DRAM Price Gains Slow
 - 12-30 18:57 · 网络安全 · 一般报道 · Cybersecurity stocks rise after Google AI code breach (OKTA)
-- 12-30 18:22 · 大模型 · 一般报道 · Anthropic Halts Spyware-Style Hidden Device Profiling in Claude Desktop After Discovery
