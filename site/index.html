@@ -23,6 +23,8 @@
 @media(max-width:650px){.contextChoices button{flex:1 1 45%;white-space:nowrap}}
 .storymenu{position:relative;padding:8px;max-height:75vh;overflow:auto}.storymenu button span,.storymenu small{display:block;white-space:normal}.storymenu small{margin-top:4px;font-weight:450}.storymenu button.on{box-shadow:inset 3px 0 var(--blue)}#storyBody{min-width:0}#storyBody h2{font-size:22px;margin:12px 0 5px}#storyBody .signal{margin:14px 0}#storyBody .involved button{width:auto;padding:4px 8px}.regional{border-block:1px solid var(--line);padding:13px 0;margin:18px 0}.regional summary,.support summary{color:var(--blue);font-weight:550}.regional td,.regional th{white-space:normal}.evolution{list-style:none;padding:0 0 0 6px;margin:16px 0 0}.evolution li{position:relative;border-left:2px solid #dae6f6;padding:0 0 25px 20px}.evolution li:before{position:absolute;left:-7px;top:5px;content:'';width:12px;height:12px;border-radius:50%;background:#2662c1;box-shadow:0 0 0 3px #e5effe}.evolution li:last-child{border-left-color:transparent}.citation{margin:8px 0;overflow-wrap:anywhere}.citation a{color:var(--ink);font-weight:550}.citation a:hover{color:var(--blue)}.citation small{display:block;margin-top:4px}.support{font-size:13px;margin:8px 0}.support .citation{padding-left:10px;border-left:2px solid var(--line)}
 @media(max-width:650px){.stories .storymenu button{width:224px;flex-shrink:0}.storymenu{position:relative}.storymenu button.on{box-shadow:inset 0 -3px var(--blue)}#storyBody h2{font-size:19px}.evolution li{padding-left:15px}}
+.evolution .past p{line-height:1.8;margin-top:7px}.past .line small{overflow-wrap:anywhere}.past .support .support{margin-top:12px}.related{margin:10px 0 18px}.related button{display:flex;align-items:center;justify-content:space-between;gap:5px;padding:10px;margin-bottom:6px;border:1px solid var(--line);color:var(--blue)}.related small{white-space:nowrap}.stories .related button{white-space:normal;width:100%}
+@media(max-width:650px){.related button{flex-direction:column;align-items:flex-start}.filters #collection{max-width:100%}.past .line{align-items:flex-start}}
 </style>
 </head><body>
 <header><div class="wrap">
@@ -54,7 +56,7 @@ function state(){
  const [p,q]=location.hash.slice(1).split('?'),s=new URLSearchParams(q);
  const valid=(k,x,f)=>Object.prototype.hasOwnProperty.call(x,s.get(k))?s.get(k):f;
  return {page:['today','portfolio','ledger','news','heat','events'].includes(p)?p:'today',mode:valid('mode',B,'joint'),market:valid('market',M,'all'),
- day:s.get('day')||'',group:s.get('group')||'',kind:s.get('kind')||'',story:s.get('story')||'',phase:s.get('phase')||'',sort:valid('sort',{newsNet:1,quality:1,short:1,heat:1,strength:1,relative:1,r5:1,gap:1},''),
+ day:s.get('day')||'',group:s.get('group')||'',kind:s.get('kind')||'',story:s.get('story')||'',phase:s.get('phase')||'',collection:['history','new'].includes(s.get('collection'))?s.get('collection'):'',sort:valid('sort',{newsNet:1,quality:1,short:1,heat:1,strength:1,relative:1,r5:1,gap:1},''),
  source:valid('source',sourceTypes,''),rank:['weight','time'].includes(s.get('rank'))?s.get('rank'):'',bucket:s.get('bucket')||'',
  topic:valid('topic',D.topics,''),stock:valid('stock',D.stocks,''),q:(s.get('q')||'').slice(0,90)};
 }
@@ -269,7 +271,7 @@ function reaction(w){
  if(w.note)return '<div class="signal">'+title+'　'+esc(w.note)+'</div>';
  const direction=w.direction<0?'放量走弱':'放量走强';
  const onset=w.onset?direction+' '+w.onset+(w.lag<0?' · 早于观察日':w.lag===0?' · 同日':' · 滞后 '+w.lag+' 日'):'尚未确认'+direction;
- return '<div class="signal"><div class="line"><b>'+title+'</b><small>'+onset+'</small></div><div class="line"><span>'+w.day+' 首日 '+dataPct(w.first)+'</span><span>当日超额 '+num(w.excess*100)+' pp</span><span>区间累计 '+dataPct(w.latest)+'</span></div></div>';
+ return '<div class="signal"><div class="line"><b>'+title+'</b><small>'+onset+'</small></div><div class="line"><span>'+w.day+' 首日 '+dataPct(w.first)+'</span><span>当日超额 '+num(w.excess*100)+' pp</span><span>'+(w.end?'截至 '+w.end+' ':'区间累计 ')+dataPct(w.latest)+'</span></div></div>';
 }
 function areaSummary(a){
  const rows=a.windows.map(w=>{
@@ -280,7 +282,7 @@ function areaSummary(a){
  });
  return '<details class="regional"><summary>三地行业表现 · '+esc(D.topics[a.topic])+'</summary>'+
  table(['市场','观察区间','累计涨跌','超额','最大回撤','区间领涨'],rows,'尚待收盘数据')+
- '<small>首次收录后的当地首个开盘日为观察日，涨跌从前一日收盘算起。当前股票池等权观察，缺失报价不作成交，单只标的代表性有限。</small></details>';
+ '<small>'+(a.history?'行业表现沿用原主线首个行情观察日。':'首次收录后的当地首个开盘日为观察日。')+'涨跌从前一日收盘算起。当前股票池等权观察，缺失报价不作成交，单只标的代表性有限。</small></details>';
 }
 function stageLinks(step){
  return step.links.map(r=>{
@@ -290,7 +292,24 @@ function stageLinks(step){
   return '<div class="citation">'+headline+meta+'</div>';
  });
 }
+function oldStep(step){
+ const note=step.links[0],url=/^https:\/\/[^\s"'<>]+$/i.test(note.url)?esc(note.url):null;
+ const source=url?'<a href="'+url+'" target="_blank" rel="noopener noreferrer">'+esc(note.source)+' ↗</a>':esc(note.source);
+ const side=step.tone===1?'<span class="tag up">利多</span>':step.tone===-1?'<span class="tag down">利空</span>':'';
+ const market=step.quotes.length?'<details class="support"><summary>行情跟踪 · 观察日 '+esc(step.anchor||step.date)+'</summary>'+
+   step.quotes.map(reaction).join('')+'<details class="support"><summary>恢复前的行情快照</summary>'+step.baseline.map(reaction).join('')+'</details></details>':'';
+ return '<li class="past"><div class="line"><div class="tags"><strong>'+esc(step.date)+'</strong>'+side+'</div><small>'+source+'</small></div><p>'+esc(note.title)+'</p>'+market+'</li>';
+}
+function relatedCases(a){
+ if(!a.related.length)return '';
+ return '<h3>关联主线</h3><div class="related">'+a.related.map(x=>'<button data-related="'+esc(x.id)+'">'+esc(x.title)+
+ '<small>'+(x.direct?'同一标的':'相同主题')+' · '+sg(x.latest).slice(0,10)+' →</small></button>').join('')+'</div>';
+}
+function eventTime(v){
+ return v.length===10?esc(v):sg(v);
+}
 function milestone(step){
+ if(step.date)return oldStep(step);
  const links=stageLinks(step);
  const tone=step.tone===1?'<span class="tag up">利多</span>':step.tone===-1?'<span class="tag down">利空</span>':'<span class="tag">进展</span>';
  const also=links.length>1?'<details class="support"><summary>另外 '+(links.length-1)+' 篇相关报道</summary>'+links.slice(1).join('')+'</details>':'';
@@ -301,21 +320,27 @@ function timeline(a){
  const marks=a.symbols.map(k=>'<button class="tag" data-tag="'+esc(k)+'">'+esc(D.stocks[k].name)+' · '+M[D.stocks[k].m]+'</button>').join('');
  const tags=a.topics.map(k=>'<span class="tag">'+esc(D.topics[k])+'</span>').join('');
  const change=a.reversal?' · 近期线索方向有变':'';
+ const automatic=a.history?a.steps.slice(a.originalCount):a.steps;
  return '<section id="storyBody" class="panel"><div class="line"><div class="tags">'+tags+'</div><span class="tag">'+a.status+'</span></div>'+
- '<h2>'+esc(a.title)+'</h2><div class="line mini muted"><span>最早报道 '+sg(a.first)+'</span><span>最近进展 '+sg(a.latest)+'</span></div>'+
+ '<h2>'+esc(a.title)+'</h2><div class="line mini muted"><span>最早记录 '+eventTime(a.first)+'</span><span>最近进展 '+eventTime(a.latest)+'</span></div>'+
+ (a.history?'<div class="signal"><strong>历史延续 · '+a.originalCount+' 个原始节点</strong><p>'+esc(a.thesis)+'</p><small>保留原始日期和观察窗口，后续自动跟踪。</small></div>':
  '<div class="signal"><strong>'+esc(a.stage)+change+'</strong><p class="mini">'+esc(a.reason)+' · '+a.sources+' 个主要来源 · '+a.steps.length+' 个阶段</p>'+
- '<small>首次收录 '+sg(a.observed)+' · '+(a.imported?'历史回建':'自动建档')+' '+sg(a.opened)+'</small>'+(link(a.triggerUrl)?'<div><a class="mini" href="'+link(a.triggerUrl)+'" target="_blank" rel="noopener noreferrer" title="'+esc(a.triggerTitle)+'">建档依据原文 ↗</a></div>':'')+'</div>'+
+ '<small>首次收录 '+sg(a.observed)+' · '+(a.imported?'历史回建':'自动建档')+' '+sg(a.opened)+'</small>'+(link(a.triggerUrl)?'<div><a class="mini" href="'+link(a.triggerUrl)+'" target="_blank" rel="noopener noreferrer" title="'+esc(a.triggerTitle)+'">建档依据原文 ↗</a></div>':'')+'</div>')+
  (marks?'<div class="tags involved">'+marks+'</div>':'')+areaSummary(a)+
- '<h3>事件演化</h3><ol class="evolution">'+a.steps.map(milestone).join('')+'</ol>'+
- '<small>按报道时间排列，节点按同一阶段归并。市场表现为观察值，不计入模拟收益。</small></section>';
+ (a.history?'<h3>原始时间线</h3><ol class="evolution">'+a.steps.slice(0,a.originalCount).map(milestone).join('')+'</ol>':'')+
+ (automatic.length?'<h3>'+(a.history?'自动跟进':'事件演化')+'</h3><ol class="evolution">'+automatic.map(milestone).join('')+'</ol>':a.history?'<p class="muted">暂无匹配的新增进展，持续跟踪中。</p>':'')+
+ (a.history?relatedCases(a):'')+'<small>历史复盘与关联报道不回填交易信号和模拟收益。</small></section>';
 }
 function events(s){
- const stories=D.stories.filter(x=>(!s.topic||x.topics.includes(s.topic))&&(!s.phase||x.status===s.phase));
- const selected=stories.find(x=>x.id===s.story)||stories[0];
+ const all=D.stories.filter(x=>(!s.topic||x.topics.includes(s.topic))&&(!s.phase||x.status===s.phase));
+ const stories=all.filter(x=>!s.collection||(s.collection==='history')===!!x.history);
+ const selected=stories.find(x=>x.id===s.story||(x.history&&String(x.previousIndex)===s.story))||stories[0];
+ const counts=all.filter(x=>x.history).length;
+ const scope='<select id="collection" aria-label="主线范围">'+[['','全部主线 '+all.length],['history','历史延续 '+counts],['new','自动新建 '+(all.length-counts)]].map(([id,t])=>'<option value="'+id+'" '+(id===s.collection?'selected':'')+'>'+t+'</option>').join('')+'</select>';
  const grouped=D.events.filter(x=>!s.topic||D.stocks[x.s].topic===s.topic);
  const kind=s.kind==='auto'?'auto':'main';
  const filter='<select id="phase" aria-label="跟踪状态">'+['','跟踪中','观察中','已归档'].map(k=>'<option value="'+k+'" '+(s.phase===k?'selected':'')+'>'+(k||'全部状态')+'</option>').join('')+'</select>';
- let html='<div class="heading"><div><h1>事件复盘</h1><p class="muted">自动识别重大事件，沿时间线跟踪进展</p></div>'+pill({main:'重大主线 '+stories.length,auto:'多源聚合 '+grouped.length},'kind',kind)+'</div><div class="filters">'+topicSelect(s)+(kind==='main'?filter:'')+'</div>';
+ let html='<div class="heading"><div><h1>事件复盘</h1><p class="muted">自动识别重大事件，沿时间线跟踪进展</p></div>'+pill({main:'重大主线 '+stories.length,auto:'多源聚合 '+grouped.length},'kind',kind)+'</div><div class="filters">'+topicSelect(s)+(kind==='main'?scope+filter:'')+'</div>';
  if(kind==='auto'){
   return html+'<p class="muted">72 小时内，同股同方向有两个不同来源，合计权重至少 1.5。多条线索可能来自不同事件。</p><br>'+
    (grouped.slice(0,limit).map(x=>'<section class="panel"><div class="line">'+name(x.s,D.stocks[x.s].m)+'<span class="tag '+tone(x.tone)+'">'+(x.tone===1?'利多':'利空')+' · '+sg(x.seen)+'</span></div>'+
@@ -323,7 +348,7 @@ function events(s){
    (grouped.length>limit?'<button data-more="1" class="link">再显示 12 条</button>':'');
  }
  if(!selected)return html+'<section class="panel quiet">当前筛选下暂无主线。满足条件后自动建档。</section>';
- const menu=stories.map(v=>btn('story',v.id,'<span>'+esc(v.title)+'</span><small>'+sg(v.latest).slice(5)+' · '+v.steps.length+' 阶段 · '+esc(v.stage)+'</small>',v.id===selected.id)).join('');
+ const menu=stories.map(v=>btn('story',v.id,'<span>'+esc(v.title)+'</span><small>'+eventTime(v.latest).slice(5)+' · '+(v.history?'历史延续 · '+v.steps.length+' 节点':v.steps.length+' 阶段 · '+esc(v.stage))+'</small>',v.id===selected.id)).join('');
  return html+'<div class="stories"><aside class="panel storymenu">'+menu+'</aside>'+timeline(selected)+'</div>';
 }
 function status(){
@@ -383,6 +408,7 @@ document.addEventListener('click',e=>{
  if(a.page)set({page:a.page,topic:'',stock:'',q:'',source:'',rank:'',bucket:''});
  if(a.group)set({group:a.group});
  if(a.story)set({story:a.story});
+ if(a.related)set({story:a.related,kind:'main',phase:'',collection:'',topic:''});
  if(a.bucket)set({bucket:a.bucket});
  if(a.kind)set({kind:a.kind});
  if(a.latest)set({day:''});
@@ -390,9 +416,9 @@ document.addEventListener('click',e=>{
  if(a.market)set({market:a.market,stock:''});
  if(a.clear)set({stock:'',topic:'',market:'all',q:'',source:'',rank:'',bucket:''});
 });
-document.addEventListener('change',e=>{if(['topic','stock','day','sort','source','rank','phase'].includes(e.target.id)){limit=12;set({[e.target.id]:e.target.value})}});
+document.addEventListener('change',e=>{if(['topic','stock','day','sort','source','rank','phase','collection'].includes(e.target.id)){limit=12;set({[e.target.id]:e.target.value})}});
 document.addEventListener('input',e=>{if(e.target.id==='query'){limit=12;set({q:e.target.value},true)}});
-const fallback=$('app').innerHTML, cacheKey='radar/brief/4';
+const fallback=$('app').innerHTML, cacheKey='radar/brief/5';
 const validSnapshot=v=>v&&v.markets&&v.health&&v.news&&Number.isFinite(Date.parse(v.asof))&&['us','cn','hk'].every(m=>v.markets[m]&&v.markets[m].today&&v.markets[m].books);
 function cached(){
  let list=[];

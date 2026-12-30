@@ -9,6 +9,7 @@ from news_rules import eligible, preferred
 from event_match import priority
 from tracking import watchlist, archive, clusters, reactions, align_timelines
 from timelines import cards, update
+from continuity import align_history, extend, history_cards
 from industry import calculate, context
 from paper import MODES, new_account, settle, schedule
 
@@ -75,6 +76,7 @@ def advance(state,raw,news,now,registry=None):
     state['reactions']=reactions(px,dates,news)
     if registry is not None:
         align_timelines(registry,px,dates,now)
+        align_history(registry,px,dates)
     return state
 
 def news_cards(rows):
@@ -102,7 +104,9 @@ def view(state,rows,health,at,registry=None):
     events=clusters(rows)
     for event in events:
         event['reaction']=state.get('reactions',{}).get(event['s']+event['seen'])
-    return dict(baskets=state['tracking']['baskets'],stories=cards(registry,at) if registry else [],events=events,version=VERSION,start=state['start'],asof=at.isoformat(),markets=markets,health=health,
+    stories=cards(registry,at)+history_cards(registry,at) if registry else []
+    stories.sort(key=lambda x:(x['latest'],x['id']),reverse=True)
+    return dict(baskets=state['tracking']['baskets'],stories=stories,events=events,version=VERSION,start=state['start'],asof=at.isoformat(),markets=markets,health=health,
         topics={k:v[0] for k,v in THEMES.items()},stocks=POOL,
         news=news_cards(rows))
 
@@ -152,7 +156,9 @@ def publish_views(data,out):
     # The review endpoint omits the full headline history. Long-term storage is separate.
     review=dict(fast,review=True,stories=data['stories'],events=data['events'])
     (out/'review.json').write_text(encode(review),encoding='utf-8')
-    (out/'live.json').write_text(encode(dict(data,stories=data['stories'][:20])),encoding='utf-8')
+    recent=[s for s in data['stories'] if not s.get('history')][:20]
+    recent.extend(s for s in data['stories'] if s.get('history'))
+    (out/'live.json').write_text(encode(dict(data,stories=recent)),encoding='utf-8')
     # The plain GitHub view is readable even when the Pages host is inaccessible.
     lines=['# 事件驱动雷达 · 手机简版','',
            '模拟账户，按新加坡时间显示复核时间。待执行计划不计入持仓。','',
@@ -182,8 +188,9 @@ def publish():
         registry={'schema':1,'stories':[]}
     if registry.get('schema')!=1 or not isinstance(registry.get('stories'),list):
         raise ValueError('Invalid automatic timeline store')
-    initial=not registry.get('initialized')
+    initial=not registry.get('initialized') or ('history' in registry and not registry['history'].get('aligned'))
     update(registry,rows,at)
+    extend(registry,rows,at)
     # Avoid refetching all securities between closes and on most closed-market runs.
     due=[v[1] for m,v in MARKETS.items() if cutoff(m,at)>state['markets'].get(m,{}).get('date','')]
     probe=batch(lambda s:quote(s,at),due)

@@ -26,6 +26,7 @@ jobs:
           node -e "const html=require('fs').readFileSync('site/index.html','utf8'); new (require('vm').Script)(html.split('<script>')[1].split('</script>')[0]);"
       - name: Refresh public news and settle completed sessions
         run: |
+          python3 continuity.py
           python3 -u live.py
           python3 -m json.tool events.json >/dev/null
           python3 -m json.tool public/review.json >/dev/null
