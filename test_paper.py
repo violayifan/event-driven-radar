@@ -29,7 +29,7 @@ def fill(b,o,bar,price=100.,s=S,day=DAY):
 
 class Paper(TestCase):
     def test_universe(self):
-        self.assertEqual([sum(x['m']==m for x in POOL.values()) for m in ('cn','hk','us')],[41,22,50])
+        self.assertEqual([sum(x['m']==m for x in POOL.values()) for m in ('cn','hk','us')],[47,29,58])
         self.assertEqual({s for s in POOL if POOL[s]['watch']},set(WATCH_ONLY))
         self.assertNotEqual(POOL[S]['topic'],POOL['usMU.OQ']['topic'])
 
