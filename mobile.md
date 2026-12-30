@@ -37,14 +37,14 @@
 
 ## 利多线索
 
+- 12-30 09:03 · 芯片与制造 · Google Scales Up Chip Business to Challenge NVIDIA, Launching 700 Billion Yuan AI Computing Power &quot;Star Wars&quot;
 - 12-30 08:25 · 芯片与制造 · 澜起科技量产两款客户端PMIC产品 拓展内存模组配套芯片布局
 - 12-30 07:51 · 具身智能 · 1X Ships First Neo Humanoid Robots, 2 Days Ahead Of Deadline
 - 12-30 07:41 · 具身智能 · Kawasaki Heavy president calls humanoid race for mass production &quot;almost meaningless&quot;
-- 12-30 07:15 · 大模型 · Anthropic, OpenAI, Google and Meta post $200,000+ jobs to win over residents near their data centers
 
 ## 利空线索
 
+- 12-30 09:01 · 网络安全 · 韩国移民网站数据泄露，约39.8万条记录受影响
+- 12-30 08:46 · 网络安全 · 谷歌承认Gemini 4 Carbon与Hydrogen模型代码被盗 已向SEC申报重大网络安全事件
+- 12-30 08:15 · 加密资产 · 巴西比特币被盗案损失达670万美元，首次警报后存款仍持续流入
 - 12-30 08:04 · 网络安全 · 新加坡博彩公司遭网络攻击，近50万人信息泄露
-- 12-30 06:42 · 加密资产 · Stock perps halted at Coinbase and Kalshi: what US traders need to know
-- 12-30 06:30 · 加密资产 · US judge halts single-stock perpetuals on Kalshi, Coinbase, Bitnomial
-- 12-30 05:56 · 加密资产 · U.S. Court Halts Single-Stock Derivatives Trading on Kalshi, Coinbase
