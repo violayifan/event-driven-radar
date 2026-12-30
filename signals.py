@@ -6,7 +6,7 @@ from types import SimpleNamespace
 import re
 
 from wire import POOL, LINK, SG, clock, market
-from news_rules import preferred, quality, origin, support, eligible
+from news_rules import preferred, quality, origin, support, eligible, stock_tone
 
 def clip(x,a=0,b=1):
     return min(b,max(a,x))
@@ -35,10 +35,11 @@ def impact(s,rows):
     for r in rows:
         if r['age']>=7 or not r['tone'] or r['comment']:
             continue
-        if s not in r['hits']:
+        sign=stock_tone(r,s)
+        if s not in r['hits'] or not sign:
             continue
-        key=origin(r),r['day'],r['kind'],r['tone']
-        strength=quality(r)*(1-r['age']/7)*(1 if r['direct'] else .5)
+        key=origin(r),r['day'],r['kind'],sign
+        strength=quality(r)*(1-r['age']/7)*(1 if r['direct'] and sign==r['tone'] else .5)
         votes[key]=max(strength,votes.get(key,0))
     positive=sum(v for k,v in votes.items() if k[-1]>0)
     negative=sum(v for k,v in votes.items() if k[-1]<0)
@@ -55,7 +56,7 @@ def evidence(s,rows):
             return 2
         return int(p['role'] in ('model','security','compute','quantum','foundry','cloud','robot','exchange','equipment') and
                    any(POOL[a]['role']==p['role'] for a in r['hits']))
-    candidates=[dict(r,layer=layer(r)) for r in rows if r['tone']>0 and p['topic'] in r['topics'] and not r['comment']]
+    candidates=[dict(r,layer=layer(r)) for r in rows if r['tone']>0 and stock_tone(r,s)>0 and p['topic'] in r['topics'] and not r['comment']]
     votes={}
     for r in sorted(candidates,key=lambda r:(-quality(r),r['age'])):
         votes.setdefault((r['day'],r['layer'],r['kind'],tuple(r['hits'])),r)
