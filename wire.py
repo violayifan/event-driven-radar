@@ -3,6 +3,9 @@ from datetime import datetime, timedelta, time
 from email.utils import parsedate_to_datetime
 from subprocess import CalledProcessError
 import json
+import subprocess
+from html import unescape
+from news_rules import REVISION, grade, direction, normalized, shape, same_projection
 import re
 from urllib.parse import urlencode, urlsplit
 import xml.etree.ElementTree as ET
@@ -15,7 +18,7 @@ from universe import MARKETS, market, WATCH_ONLY, TOPICS
 THEMES = {t:v[:4] for t,v in TOPICS.items()}
 THEMES.update(
     chips=('芯片与制造','AI芯片 OR 中芯国际 OR 芯片设备 OR 台积电','Nvidia OR TSMC OR ASML OR AMD','芯片|半导体|GPU|NVIDIA|foundry|semiconductor|晶圆'),
-    memory=('存储','存储芯片 OR 闪存 OR 内存 OR 美光','Micron OR HBM OR NAND OR DRAM OR Sandisk','存储|闪存|内存|HBM|DRAM|NAND|memory chip|SSD'),
+    memory=('存储','存储芯片 OR 闪存 OR 内存 OR 美光','Micron OR HBM OR NAND OR DRAM OR Sandisk','存储|闪存|内存|HBM|DRAM|NAND|memory chip|SSD|flash prices'),
     cloud=('云与算力','云计算 OR 光模块 OR 服务器','Azure OR AWS OR cloud computing OR AI servers','云计算|云服务|光模块|服务器|Azure|AWS|cloud computing|AI servers'),
 )
 GROUPS = {
@@ -105,7 +108,7 @@ RISK = {
     33:r'被盗|泄露|遭(?:受|遇).{0,10}攻击|漏洞|breach|hacked|hit by|data leak',
     22:r'裁员|layoffs?|cuts? jobs',18:r'被诉|诉讼|被起诉|索赔|lawsuit|sued|litigation'}
 POSITIVE = {
-    '订单':r'签署|签约|合同|中标|订单|签订|采购|\b(?:wins?|secures?|contracts?|orders?|partnership|partners? with|deal with)\b',
+    '订单':r'签署|签约|合同|中标|订单|签订|采购|\b(?:wins?|secures?|contracts?|orders?|partnership|partners? with|(?:signs?|secures?|lands?|inks?|announces?) (?:a |an |the )?(?:\S+ ){0,4}deal with)\b',
     '投产':r'投产|量产|交付|部署|并网|\bdeploy|\bdelivery|\bships?\b|mass production',
     '景气':r'涨价|提价|价格上涨|上调.{0,6}指引|超预期|盈利增长|获批|approval|approved|raises? (?:guidance|prices)|beats? estimates',
     '发布':r'发布|开源|上线|推出|技术突破|首发|\blaunch|\bunveil|rolls? out|\brelease|\bbreakthrough'}
@@ -118,31 +121,77 @@ LINK = {
     'model':r'大模型|foundation model','robot':r'人形机器人|humanoid','cloud':r'云计算|云服务|cloud computing',
     'generation':r'购电协议|power purchase agreement','exchange':r'虚拟资产交易所|crypto exchange'}
 
+DENIAL_RE=re.compile(DENIAL,re.I)
+
 def classify(x):
     a=x['title']
     hits=sorted(set(x.get('named',[]))|{s for s,regex in MATCH.items() if regex.search(a)})
     tagged={POOL[s]['topic'] for s in hits}
     topics=sorted(tagged|{t for t,v in THEMES.items() if re.search(v[3],a,re.I)})
+    if x.get('host')=='newsletter.semianalysis.com' or re.search(r'Semi[ -]?Analysis',a,re.I):
+        topics=sorted(set(topics)|{section(a)})
     if not topics:
         topics=[x['topic']]
+    topic=next((t for t in topics if t in tagged),topics[0])
     sev=next((v for v,r in RISK.items() if re.search(r,a,re.I)),0)
     pos=next((k for k,r in POSITIVE.items() if re.search(r,a,re.I)),'')
-    if re.search(DENIAL,a,re.I) or (not sev and NOISE.search(a)):
-        sev,pos=0,''
-    negative=sev or re.search('减持|预亏|亏损扩大|降级|downgrade|earnings miss|ransomware attack',a,re.I)
-    tone=-1 if negative else int(bool(pos))
-    topic=next((t for t in topics if t in tagged),topics[0])
+    tier,weight,origin=grade(x)
+    tone,kind,why,context=direction(a,sev,pos,DENIAL_RE.search(a) or NOISE.search(a))
     comment=bool(re.search(CHAT+'|slips|shares? slide|intraday|slumps|stock falls|stocks? drop|rating downgrade',a,re.I))
-    # An ambiguous multi-company headline is displayed, never a short instruction.
+    if kind in ('价格承压','研究观点'):
+        comment=False
     names={POOL[s]['name'] for s in hits}
-    subject=bool(hits) and (x.get('named') or MATCH[hits[0]].search(a).start()<=30) and len(names)==1 and not comment and not re.search(r'黑名单移除|移出|解除限制|drops?.{0,38}blacklist|remov.{0,55}blacklist|hit by .{0,20}delay|延期回复|回应|前总裁|副总裁|former CEO|warns of|detects |reports on|protects |criticizes|sues |finds |discovers |发现.{0,12}漏洞|阻止|协助|预警',a,re.I)
-    return dict(x,hits=hits,topics=topics,topic=topic,tone=tone,kind=('风险' if negative else pos or '跟踪'),
-                score=sev if subject else 0,direct=bool(subject) if negative else not comment,comment=comment,hard=bool(pos in ('订单','投产','景气') or x.get('named')))
+    subject=(bool(hits) and (x.get('named') or MATCH[hits[0]].search(a).start()<=30) and len(names)==1 and not comment
+             and not re.search(r'黑名单移除|移出|解除限制|drops?.{0,38}blacklist|remov.{0,55}blacklist|hit by .{0,20}delay|延期回复|回应|前总裁|副总裁|former CEO|warns of|detects |reports on|protects |criticizes|sues |finds |discovers |发现.{0,12}漏洞|阻止|协助|预警',a,re.I))
+    direct=bool(subject and not context) if tone<0 else bool(hits and not comment and not context)
+    scope='行业' if kind in ('价格承压','需求承压') or not hits else '公司' if direct else '相关'
+    return dict(x,hits=hits,topics=topics,topic=topic,tone=tone,kind=kind,why=why,scope=scope,
+                score=sev if tone<0 and direct else 0,direct=direct,comment=comment,
+                hard=bool(tone>0 and (pos in ('订单','投产','景气') or x.get('named'))),
+                tier=tier,weight=weight,origin=origin,rules=REVISION)
+
+RESEARCH={
+    'semi': ('"SemiAnalysis" OR "Semi Analysis"','"SemiAnalysis"'),
+    'outlook':('集邦咨询 OR Omdia OR 大摩 OR 摩根大通 存储 OR 芯片 OR AI',
+               'TrendForce OR Omdia OR Counterpoint OR "Morgan Stanley" NAND OR DRAM OR semiconductor'),
+}
+def section(a):
+    if re.search(r'HBM|DRAM|NAND|存储|内存|flash prices|memory prices|memory chip',a,re.I):
+        return 'memory'
+    if re.search(r'cybersecurity|网络安全|勒索',a,re.I):
+        return 'cyber'
+    if re.search(r'data ?cent(?:er|re)|cloud|云计算|算力开支|数据中心',a,re.I):
+        return 'cloud'
+    if re.search(r'GPT|DeepSeek|language model|model releases?|frontier model|大模型',a,re.I):
+        return 'models'
+    if re.search(r'nuclear|solar|power grid|电网|核电',a,re.I):
+        return 'power'
+    return 'chips'
+
+def semi_feed(now):
+    # Public newsletter metadata only. The legacy WordPress feed is no longer current.
+    raw=subprocess.check_output(['curl','-fsSL','--compressed','--proto','=https','--connect-timeout','7',
+        '--max-time','25','--max-filesize','8000000','-A','Mozilla/5.0','https://newsletter.semianalysis.com/feed'],
+        stderr=subprocess.PIPE)
+    channel=ET.fromstring(raw).find('channel')
+    out=[]
+    for item in channel.findall('item'):
+        url=item.findtext('link','').strip()
+        title=unescape(item.findtext('title','').strip())[:210]
+        stamp=parsedate_to_datetime(item.findtext('pubDate')).astimezone(UTC)
+        if not title or not re.match(r'https://(?:newsletter\.)?semianalysis\.com/',url) or not now-timedelta(days=62)<=stamp<=now:
+            continue
+        out.append(classify(dict(topic=section(title),source='SemiAnalysis',host='newsletter.semianalysis.com',
+            title=title,url=url,published=stamp.isoformat(),seen=now.isoformat())))
+    if not out:
+        raise ValueError('No recent public research')
+    return out
 
 def rss(key,now):
     t,lang=key
     us=lang=='US'
-    args=dict(q=THEMES[t][2 if us else 1]+' when:3d',hl='en-US' if us else 'zh-CN',gl=lang,ceid='US:en' if us else 'CN:zh-Hans')
+    query=RESEARCH[t][int(us)] if t in RESEARCH else THEMES[t][2 if us else 1]
+    args=dict(q=query+(' when:7d' if t=='semi' else ' when:3d'),hl='en-US' if us else 'zh-CN',gl=lang,ceid='US:en' if us else 'CN:zh-Hans')
     root=ET.fromstring(fetch('https://news.google.com/rss/search?'+urlencode(args)))
     keep=[]
     for n in root.findall('./channel/item'):
@@ -152,13 +201,18 @@ def rss(key,now):
         when=parsedate_to_datetime(n.findtext('pubDate')).astimezone(UTC)
         if not src or not url.startswith('https://news.google.com/') or not now-timedelta(days=3)<=when<=now:
             continue
-        if not re.search(THEMES[t][3],a,re.I) and not any(MATCH[s].search(a) for s in POOL if POOL[s]['topic']==t):
+        host=urlsplit(n.find('source').get('url','')).hostname or ''
+        if t=='semi' and not re.search('Semi[ -]?Analysis',a+' '+src,re.I):
             continue
-        keep.append(classify(dict(title=a,source=src,url=url,topic=t,published=when.isoformat(),seen=now.isoformat())))
+        if t=='outlook' and not re.search(r'HBM|DRAM|NAND|memory|semiconductor|chips?|data ?center|AI服务器|半导体|芯片|存储|内存',a,re.I):
+            continue
+        if t not in RESEARCH and not re.search(THEMES[t][3],a,re.I) and not any(MATCH[s].search(a) for s in POOL if POOL[s]['topic']==t):
+            continue
+        keep.append(classify(dict(title=a,source=src,host=host,url=url,topic=section(a) if t in RESEARCH else t,published=when.isoformat(),seen=now.isoformat())))
     seen=set()
     result=[]
-    for x in sorted(keep,key=lambda a:(bool(a['hits']),bool(a['tone']),a['published']),reverse=True):
-        k=x['source'],x['tone']
+    for x in sorted(keep,key=lambda a:(a['weight']>=.95,bool(a['hits']),bool(a['tone']),a['published']),reverse=True):
+        k=x['origin'],x['tone'],x['kind'] if t in RESEARCH else ''
         if k not in seen:
             result.append(x)
             seen.add(k)
@@ -182,24 +236,44 @@ def notices(now):
     return results
 
 def merge(prior,fresh,now):
-    index,neighbors={},{}
-    for x in sorted(prior+fresh,key=lambda x:x['seen']):
-        if not now-timedelta(days=62)<=datetime.fromisoformat(x['published'])<=now:
+    buckets={}
+    result=[]
+    known=set()
+    for old in sorted(prior+fresh,key=lambda x:x['seen']):
+        published=datetime.fromisoformat(old['published'])
+        if not now-timedelta(days=62)<=published<=now:
             continue
-        if 'direct' not in x:
-            x=classify(x)
-        k=re.sub(r'[\W_]+','',x['title'].casefold())
-        if not k or k in index:
+        r=dict(old) if old.get('rules')==REVISION else classify(old)
+        if 'copies' in r:
+            r['copies']=list(r['copies'])
+        key=normalized(r['title'])
+        if not key or (r['source'],key,r['published']) in known:
             continue
-        sig=x['topic'],x['kind'],tuple(x['hits'])
-        grams={k[i:i+3] for i in range(len(k)-2)}
-        when=datetime.fromisoformat(x['published'])
-        group=neighbors.setdefault(sig,[])
-        if len(grams)>7 and any(abs((when-d).total_seconds())<=259200 and len(g&grams)>=.72*len(g|grams) for d,g in group):
-            continue
-        group.append((when,grams))
-        index[k]=x
-    return sorted(index.values(),key=lambda x:x['published'],reverse=True)
+        known.add((r['source'],key,r['published']))
+        sig=r['topic'],r['tone'],tuple(r['hits'])
+        grams={key[i:i+3] for i in range(len(key)-2)}
+        fingerprint=shape(r)
+        group=buckets.setdefault(sig,[])
+        for when,k,g,f,event in reversed(group):
+            if abs((published-when).total_seconds())>259200:
+                continue
+            exact=key==k and f==fingerprint
+            similar=(len(grams)>7 and f==fingerprint and event['kind']==r['kind']
+                     and len(grams&g)>=.72*len(grams|g))
+            if not (exact or similar or same_projection(event,r)):
+                continue
+            # Keep the original URL and first seen as the frozen trade identity.
+            sources={v['source'] for v in [event]+event.get('copies',[])}
+            for item in [r]+r.get('copies',[]):
+                if item['source'] not in sources:
+                    event.setdefault('copies',[]).append({k:item[k] for k in (
+                        'source','title','url','published','seen','tier','weight','origin')})
+                    sources.add(item['source'])
+            break
+        else:
+            result.append(r)
+            group.append((published,key,grams,fingerprint,r))
+    return sorted(result,key=lambda x:x['published'],reverse=True)
 
 def collect_news(now,old):
     keys=[(t,l) for t in THEMES for l in ('CN','US')]
@@ -207,7 +281,18 @@ def collect_news(now,old):
     if len(feeds)<8 or not any(feeds.values()):
         raise ValueError('Insufficient RSS coverage')
     filings=batch(notices,[now])
-    rows=merge(old,[n for items in feeds.values() for n in items]+filings.get(now,[]),now)
+    reports=batch(lambda k:rss(k,now),[(t,l) for t in RESEARCH for l in ('CN','US')])
+    cached=next((r for r in old if r.get('semiChecked')),None)
+    checked=cached and datetime.fromisoformat(cached['semiChecked'])
+    reload=not checked or now-checked>=timedelta(hours=1)
+    letters=batch(semi_feed,[now]).get(now,[]) if reload else []
+    rows=merge(old,[n for feed in (feeds,reports) for group in feed.values() for n in group]+filings.get(now,[])+letters,now)
     if not rows:
         raise ValueError('Empty news')
-    return rows,dict(feeds=len(feeds),announcements=bool(filings))
+    if letters:
+        checked=now
+        for r in rows:
+            r.pop('semiChecked',None)
+        rows[0]['semiChecked']=now.isoformat()
+    return rows,dict(feeds=len(feeds),announcements=bool(filings),researchFeeds=len(reports),
+                     semiChecked=checked.isoformat() if checked else None,semiOk=bool(letters) or not reload)
