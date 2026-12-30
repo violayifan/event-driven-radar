@@ -40,9 +40,9 @@
 ## 利多线索
 
 - 12-31 00:00 · 量子科技 · 公司公告 · 国盾量子:关于签订专利实施许可合同暨关联交易的公告
+- 12-31 00:01 · 存储 · 一般报道 · 苹果也难挡内存涨价潮！曝三星内存供货提价约30%：苹果已接受
 - 12-30 22:25 · 具身智能 · 一般报道 · Micropolis Robotics and Orbital Gridworks sign power systems deal
 - 12-30 22:20 · 芯片与制造 · 一般报道 · ASML secures €6.5 billion order from South Korean chipmaker SK Hynix
-- 12-30 22:10 · 芯片与制造 · 一般报道 · 国产大模型开始设计芯片！MiniMax M4完成加速器设计
 
 ## 利空线索
 
