@@ -39,10 +39,10 @@
 
 ## 利多线索
 
+- 12-30 19:55 · 具身智能 · 一般报道 · RoboSense Launches SC1 Camera for Robot Training and Deployment
 - 12-30 19:20 · 加密资产 · 一般报道 · Metaplanet 携手 Nudge 筹备推出比特币奖励信用卡
 - 12-30 19:07 · 具身智能 · 一般报道 · 何小鹏：小鹏人形机器人三到四年内利润或超汽车，IRON明年1月量产
 - 12-30 18:42 · 具身智能 · 一般报道 · Chinese robotics giant unveils singing and dancing robot idol
-- 12-30 18:21 · 具身智能 · 一般报道 · 深蓝财经推出AI驱动的全球机器人媒体The Robot Daily
 
 ## 利空线索
 
