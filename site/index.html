@@ -59,6 +59,19 @@ header .wrap{width:min(1320px,96%)}header .brand{flex-shrink:0}header .brand b{f
 @media(max-width:374px){.sector-scan{grid-template-columns:1fr}.brand b{font-size:15px}header nav button{font-size:12px}}
 
 @media(min-width:761px){.path-arrow{align-self:stretch;position:relative;display:grid;place-items:center}.path-arrow svg{position:absolute;left:0;top:0}.path-arrow.wired span{display:none}}
+.sectors{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(390px,100%),1fr));gap:14px;margin-top:16px}
+.angle,.viewpoint,.report{min-width:0;overflow-wrap:anywhere}
+.angle{padding-top:12px}.sectors .angle{padding:16px;border:1px solid var(--line);border-radius:14px}
+.angle h3,.report h3{margin:5px 0 8px}
+.viewpoint{margin:12px 0;font-size:14px;line-height:1.65}
+.viewpoint p,.report p{margin:6px 0 12px;line-height:1.75}
+.viewpoint small,.report p small{display:block;margin-top:4px;line-height:1.6}
+.synthesis{background:#f1f6ff;color:#214476;margin:12px 0;padding:11px 14px;border-radius:9px;line-height:1.7;font-size:14px}
+.viewpoint .pubday{display:inline;margin-left:4px}.viewpoint b,.report p b{color:var(--blue);margin-right:8px}
+.report p b{font-size:13px}
+.report{padding:22px 0}.report .tags{margin:8px 0 12px}
+#reports,#observation,.chain{scroll-margin-top:16px}
+@media(max-width:600px){.sectors .angle{padding:12px}.angle .line,.report .line{flex-wrap:wrap}.report p{font-size:14px}.report h3{font-size:16px}}
 </style>
 </head><body>
 <header><div class="wrap">
@@ -92,12 +105,12 @@ function state(){
  return {page:['today','portfolio','ledger','news','heat','events','macro','research','voices'].includes(p)?p:'today',mode:valid('mode',B,'joint'),market:valid('market',M,'all'),
  day:s.get('day')||'',group:s.get('group')||'',kind:s.get('kind')||'',story:s.get('story')||'',phase:s.get('phase')||'',collection:['history','new'].includes(s.get('collection'))?s.get('collection'):'',sort:valid('sort',{newsNet:1,quality:1,short:1,heat:1,strength:1,relative:1,r5:1,gap:1},''),
  source:valid('source',sourceTypes,''),rank:['weight','time'].includes(s.get('rank'))?s.get('rank'):'',bucket:s.get('bucket')||'',
- area:valid('area',regions,''),zone:valid('zone',marketRegions,''),who:valid('who',D.desk?D.desk.authors:{},''),voice:s.get('voice')==='macro'?'macro':'',
+ period:valid('period',periods,'30'),area:valid('area',regions,''),zone:valid('zone',marketRegions,''),who:valid('who',D.desk?D.desk.authors:{},''),voice:s.get('voice')==='macro'?'macro':'',
  topic:valid('topic',D.topics,''),stock:valid('stock',D.stocks,''),q:(s.get('q')||'').slice(0,90)};
 }
 function set(p,replace=false){
  let a={...state(),...p},page=a.page;delete a.page;
- Object.keys(a).forEach(k=>{if(!a[k])delete a[k]});
+ Object.keys(a).forEach(k=>{if(!a[k]||k==='period'&&(page!=='research'||a[k]==='30'))delete a[k]});
  const h='#'+page+'?'+new URLSearchParams(a);
  if(replace){history.replaceState(null,'',h);paint()}
  else if(h!==location.hash){history.pushState(null,'',h);changed()}
@@ -388,6 +401,7 @@ function events(s){
 }
 
 const deskTabs={macro:'宏观观察',research:'专业机构研判',voices:'X 大V观点'};
+const periods={'7':'近 7 天','14':'近 14 天','30':'近 30 天'};
 const regions={'':'全部机构',cn:'中国内地',hk:'中国香港',tw:'中国台湾',global:'海外及国际'};
 const marketRegions={'':'全部地区',us:'美国',cn:'国内',hk:'香港',world:'全球'};
 const deskLink=(url,title)=>/^https:\/\/[a-z0-9.-]+\//i.test(url)?'<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+esc(title)+' ↗</a>':esc(title);
@@ -463,22 +477,89 @@ function macro(s){
  '<section class="panel"><div class="line"><h2>宏观消息</h2><small>最近有内容的渠道 '+(data.checks.macro.feeds||0)+'/7 · 分析为条件性解读</small></div>'+
  timeline.filter(x=>x.grade<3).slice(0,limit).map(x=>'<article><div class="line"><div class="tags"><span class="tag">'+esc(x.region)+'</span><b>'+esc(x.label)+'</b></div><small>'+esc(x.source)+' · '+sg(x.published)+'</small></div>'+deskLink(x.url,x.title)+'<p class="muted">'+esc(x.summary)+'</p></article>').join('')+moreItems(timeline.filter(x=>x.grade<3).length)+'</section>';
 }
-function readingRow(v){
- const [t,date,org,title,summary,url,area]=v;
- return {topics:[t],date,source:org,title,summary,url,region:area,kind:'研究摘编'};
-}
 function papers(s){
- const data=D.desk;
- let candidates=[...data.readings.map(readingRow),...data.research].filter(x=>(!s.area||x.region===s.area)&&(!s.topic||x.topics.includes(s.topic)));
- candidates.sort((a,b)=>b.date.localeCompare(a.date)||Number(!!b.summary)-Number(!!a.summary));
- return firstEach(candidates,x=>x.url.includes('HK-Research')?x.source+x.title:x.url,candidates.length+1);
-}
-function paperDetail(r){
- return r.excerpt?'公开短摘 · “'+r.excerpt+'”':r.summary?(r.rule?'标题解读 · ':'')+r.summary:'仅收录题录，机构判断以原文为准。';
+ const today=Math.max(Date.now(),Date.parse(D.asof));
+ const day=Math.floor((today+28800000)/86400000);
+ return (D.desk.research||[]).filter(r=>{
+  const age=day-Date.parse(r.date+'T00:00Z')/86400000;
+  return age>=0&&age<Number(s.period||30)&&r.observation&&r.outlook&&r.check&&
+    (!s.area||r.region===s.area)&&(!s.topic||r.topics.includes(s.topic));
+ }).sort((a,b)=>b.date.localeCompare(a.date));
 }
 function researchCard(r){
- return '<article><div class="line"><strong>'+esc(r.source)+'</strong><small>'+esc(regions[r.region])+' · '+esc(r.date)+'</small></div>'+
- deskLink(r.url,r.title)+'<p class="muted">'+esc(paperDetail(r))+'</p><div class="tags"><small>'+esc(r.kind)+(r.via&&r.via!==r.source?' · 经 '+esc(r.via):'')+'</small>'+r.topics.map(t=>chip(t)).join('')+'</div></article>';
+ const pdf=r.pages>0,refs=pdf?[...new Set(r.refs||[])].map(n=>deskLink(r.url+'#page='+n,'第 '+n+' 页')).join('　'):'';
+ const lines=[['当前依据',r.observation],['未来判断',r.outlook],['风险与验证',r.check]];
+ return '<article class="report"><div class="line"><strong>'+esc(r.source)+'</strong><small>'+esc(regions[r.region])+' · '+esc(r.date)+'</small></div>'+
+ '<h3>'+deskLink(r.url,r.title)+'</h3><div class="tags">'+r.topics.map(t=>chip(t)).join('')+'<small>'+esc(r.kind)+(pdf?' · '+r.pages+' 页':'')+'</small></div>'+
+ lines.map(([k,v])=>'<p><b>'+k+'</b>'+esc(v)+'</p>').join('')+
+ (refs?'<div class="links">原文定位　'+refs+'</div>':'')+'</article>';
+}
+// One most recent position per issuer, per topic. Opposing same-day positions
+// stay in the denominator, with neither direction receiving the issuer's vote.
+function positions(rows){
+ const unique=new Map();
+ for(const r of rows){
+  if(!unique.has(r.source))unique.set(r.source,{...r,keywords:[...r.keywords]});
+  else {
+   const v=unique.get(r.source);
+   if(r.date!==v.date)continue;
+   for(const k of ['current','forward'])if(v[k]!==r[k])v[k]='同日观点分化';
+   v.keywords=[...new Set(v.keywords.concat(r.keywords))];
+  }
+ }
+ return [...unique.values()];
+}
+function cluster(rows,key){
+ const groups=new Map();
+ for(const r of rows){
+  for(const k of new Set(key==='keywords'?r.keywords:[r[key]])){
+   if(k)groups.set(k,[...(groups.get(k)||[]),r]);
+  }
+ }
+ return [...groups].sort((a,b)=>b[1].length-a[1].length);
+}
+function conclusion(rows,key,compact){
+ const entries=cluster(rows,key),n=rows.length;
+ if(!entries.length)return '';
+ const comparable=entries.filter(([k])=>!['未给出可比方向','同日观点分化'].includes(k));
+ const known=comparable.reduce((s,[k,v])=>s+v.length,0);
+ const [view,voters]=comparable[0]||entries[0],total=voters.length;
+ const most=known>=3&&total>n/2;
+ const label=most?'多数指向'+view+' · '+total+'/'+n+' 家':known<3?'可比判断不足 3 家':'未形成多数判断';
+ const detail=key==='current'?'observation':'outlook';
+ const examples=compact?[voters[0]]:rows.slice(0,5);
+ const evidence=examples.map(r=>'<p><strong>'+esc(r.source)+'</strong> <small class="pubday">'+esc(r.date.slice(5))+'</small>　'+esc(r[detail])+'</p>').join('');
+ const names=entries.map(([tag,g])=>esc(tag)+' '+g.length+' 家').join(' · ');
+ return '<div class="viewpoint"><b>'+(key==='current'?'当前':'未来')+'</b> '+esc(label)+
+ '<small>'+names+'</small>'+evidence+'</div>';
+}
+function jointReading(votes){
+ if(votes.length<2)return '';
+ const key=cluster(votes,'keywords').find(([k,g])=>g.length>1);
+ const trends=['current','forward'].map(k=>cluster(votes,k).find(([tag,g])=>g.length>1&&!['未给出可比方向','同日观点分化'].includes(tag)));
+ const sentence=(g)=>g.slice(0,3).map(r=>r.source).join('、')+(g.length>3?'等 '+g.length+' 家':'');
+ const lines=[];
+ if(key)lines.push(sentence(key[1])+' 都关注 '+key[0]+'。');
+ if(trends[0])lines.push('当前，'+sentence(trends[0][1])+' 都观察到'+trends[0][0]+'。');
+ if(trends[1])lines.push('往后看，'+sentence(trends[1][1])+' 的判断都指向'+trends[1][0]+'。');
+ const same=cluster(votes,'keywords').filter(([k,g])=>g.length>=2&&new Set(g.map(x=>x.forward)).size>=2&&g.every(x=>!['未给出可比方向','同日观点分化'].includes(x.forward)))
+  .sort((a,b)=>a[1].length-b[1].length)[0];
+ if(same){
+  const a=same[1][0],b=same[1].find(x=>x.forward!==a.forward);
+  lines.push('在提到 '+same[0]+' 的研究中，'+a.source+' 侧重'+a.forward+'，'+b.source+' 侧重'+b.forward+'。需对照各自覆盖的产品与预测期。');
+ }
+ return lines.length?'<div class="synthesis">'+esc(lines.join(''))+'</div>':'';
+}
+function sectorView(t,rows,compact){
+ const votes=positions(rows),n=votes.length;
+ const keywords=cluster(votes,'keywords').slice(0,5);
+ const header='<div class="line"><h3>'+esc(D.topics[t])+'</h3><small>'+n+' 家 · '+rows.length+' 份</small></div>';
+ if(!n)return '<div class="angle">'+header+'<p class="muted">所选范围暂无可核验全文。</p></div>';
+ const wordline='<div class="tags">'+keywords.map(([name,a])=>'<span class="tag">'+esc(name)+(a.length>1?' · '+a.length+' 家':'')+'</span>').join('')+'</div>';
+ return '<div class="angle">'+header+wordline+jointReading(votes)+
+ '<div class="'+(compact?'':'duo')+'">'+conclusion(votes,'current',compact)+conclusion(votes,'forward',compact)+'</div>'+
+ '<div class="line"><small>最近一份 '+esc(rows[0].date)+'</small>'+
+ (compact?'<button class="link" data-sector="'+t+'">查看依据 →</button>':'<button class="link" data-reports="1">查看全部原文 ↓</button>')+'</div></div>';
 }
 function graph(t,s){
  const data=D.desk,c=data.chain[t],all=data.edges;
@@ -491,14 +572,14 @@ function graph(t,s){
   }).join('')
  };
  const axis=inbound=>'<div class="path-arrow" data-dir="'+(inbound?'in':'out')+'" aria-hidden="true"><span>→</span><b>↓</b></div>';
- const refs=data.readings.filter(x=>x[0]===t);
+ const refs=papers({...s,topic:t}).slice(0,4);
  return '<section class="panel chain"><div class="line"><h2>产业链图谱 · '+esc(D.topics[t])+'</h2><small>点击节点切换行业 · 行业关联不代表公司间已签约</small></div>'+
  '<div class="chain-chips">'+Object.keys(data.chain).map(k=>btn('chain',k,esc(D.topics[k]),t===k)).join('')+'</div>'+
  '<div class="pathmap"><div><h3>上游投入与依赖</h3>'+ribbon(true)+'</div>'+axis(true)+
  '<div class="pivot"><small>当前行业</small><h3>'+esc(D.topics[t])+'</h3><div>'+esc(c[0])+'</div><b>↓</b><div>'+esc(c[1])+'</div><b>↓</b><div>'+esc(c[2])+'</div></div>'+axis(false)+
  '<div><h3>下游场景与影响</h3>'+ribbon(false)+'</div></div>'+
  '<div class="insight"><b>需要核对</b>　'+esc(c[3])+'<p>'+esc(c[4])+'</p></div>'+
- '<div class="links">图谱依据　'+refs.map(r=>deskLink(r[5],r[2]+' · '+r[1])).join('　')+'</div></section>';
+ '<div class="links">近期相关研究　'+(refs.map(r=>deskLink(r.url,r.source+' · '+r.date)).join('　')||'当前范围未收录')+'</div></section>';
 }
 function transfer(t,rows){
  const edges=D.desk.edges;
@@ -515,29 +596,26 @@ function transfer(t,rows){
 }
 function research(s){
  const d=D.desk,t=s.topic||'cloud',rows=papers(s),all=papers({...s,topic:''});
- const enriched=rows.filter(r=>r.excerpt||r.summary&&!r.rule);
- const choices=['cn','hk','global','tw'].map(k=>enriched.find(r=>r.region===k)||rows.find(r=>r.region===k)).filter(Boolean);
- for(const r of [...enriched,...rows]){if(choices.length>=3)break;if(!choices.some(a=>a.source===r.source))choices.push(r)}
- choices.sort((a,b)=>b.date.localeCompare(a.date));
- const cited=choices.map(r=>highlight(r.source+' · '+regions[r.region]+' · '+r.date,r.title,
-   r.excerpt||r.summary&&!r.rule?paperDetail(r):'跟踪要点 · '+d.chain[s.topic||r.topics[0]][4],r.url));
- const badge=d.checks.broker||{};
- const body=s.topic?'<div class="insight">'+esc(d.chain[t][3])+' · '+esc(d.chain[t][4])+'</div>':
- '<div class="sector-scan">'+Object.keys(d.chain).map(k=>{
-  const a=all.filter(x=>x.topics.includes(k)),r=a[0];
-  return '<button data-chain="'+k+'"><span>'+esc(D.topics[k])+' · '+a.length+'</span><small>'+(r?esc(r.source)+' · '+esc(r.date):'暂无该地区资料')+'</small><p>'+(r?esc(r.title):'可调整地区范围')+'</p></button>'
- }).join('')+'</div>';
- return deskHead(s,'按研究机构归属地区筛选，媒体转述保留原机构与刊发来源。','broker')+
- '<div class="filters">'+topicSelect(s)+chooser('area',regions,s.area,'机构地区')+'<button data-deskreset="1">重置</button></div>'+
- priorityBox((s.topic?D.topics[t]:'跨行业')+' · 机构摘要',cited)+
- '<section class="panel"><div class="line"><h2>'+(s.topic?'行业观察':'各行业最近关注')+'</h2><small>'+new Set(rows.map(r=>r.source)).size+' 家来源 · '+rows.length+' 条资料</small></div>'+body+'</section>'+
- graph(t,s)+transfer(t,all)+
- '<section class="panel"><div class="line"><h2>报告与机构观点</h2><small>按报告日期排列 · 本轮有内容的检索 '+(badge.feeds||0)+'/'+(badge.total||11)+'</small></div>'+
- '<p class="mini muted">研究摘编为已查阅资料的要点，公开短摘取自报告摘要。题录和媒体引述不等于已核对全文。</p>'+
- (rows.slice(0,limit).map(researchCard).join('')||'<p class="quiet">当前筛选没有结果</p>')+moreItems(rows.length)+'</section>';
+ const count=new Set(rows.map(r=>r.source)).size;
+ const areas=['cn','global','hk','tw'].map(k=>rows.find(r=>r.region===k)).filter(Boolean);
+ for(const r of rows){if(areas.length>=3)break;if(!areas.some(a=>a.source===r.source))areas.push(r)}
+ const cited=areas.sort((a,b)=>b.date.localeCompare(a.date)).map(r=>highlight(
+  r.source+' · '+regions[r.region]+' · '+r.date,r.title,r.outlook,r.url));
+ const industries=Object.keys(d.chain).map(k=>[k,all.filter(x=>x.topics.includes(k))]);
+ const body=s.topic?sectorView(t,rows,false):'<div class="sectors">'+industries.sort((a,b)=>(b[1][0]?.date||'').localeCompare(a[1][0]?.date||'')).map(([k,a])=>sectorView(k,a,true)).join('')+'</div>';
+ const overseas=rows.filter(r=>r.region==='global').length;
+ return deskHead(s,'按原始发布日期收录近 30 天研报和机构研究文章。仅展示可阅读全文的资料。','broker')+
+ '<div class="filters">'+topicSelect(s)+chooser('area',regions,s.area,'机构地区')+chooser('period',periods,s.period,'研报时段')+'<button data-deskreset="1">重置</button>'+
+ '<button class="link" data-reports="1">报告与机构观点 ↓</button><button class="link" data-diagram="1">产业链图谱 ↓</button></div>'+
+ '<section class="panel" id="observation"><div class="line"><h2>行业观察</h2><small>'+count+' 家机构 · '+rows.length+' 份 · 海外及国际 '+overseas+' 份</small></div>'+
+ '<p class="mini muted">按行业汇总每家机构最新研究，同日判断不一致时标为分化。至少 3 家且同一判断过半才显示多数。标签为本站归纳，反映所选样本，不能代表全行业。</p>'+
+ body+'</section>'+
+ (rows.length?priorityBox((s.topic?D.topics[t]:'跨行业')+' · 各地区最新展望',cited):'')+
+ '<section class="panel" id="reports"><div class="line"><h2>报告与机构观点</h2><small>原文日期从新到旧 · 近 '+s.period+' 天</small></div>'+
+ '<p class="mini muted">全文综述区分机构判断与本站核对条件。自动提要从可读全文跨段选取依据。机构公开文章仅涵盖链接正文，未纳入其引用的付费报告。行情综述、目录和转载不参与统计。</p>'+
+ (rows.slice(0,limit).map(researchCard).join('')||'<p class="quiet">当前筛选无合格原文，可调整行业、地区或时间。</p>')+moreItems(rows.length)+'</section>'+
+ graph(t,s)+transfer(t,all);
 }
-
-
 function voices(s){
  const d=D.desk,people=d.authors,group={macro:'综合财经',...D.topics};
  const names={'':'全部作者',...pairs(Object.entries(people).map(([k,v])=>[k,v[0]]))};
@@ -625,9 +703,11 @@ document.addEventListener('click',e=>{
  if(a.tag)set({page:'news',stock:a.tag,market:'all',topic:'',q:'',source:''});
  if(a.industry)set({page:'news',stock:'',market:'all',topic:a.industry,q:'',source:''});
  if(a.page)set({page:a.page,topic:'',stock:'',q:'',source:'',rank:'',bucket:'',area:'',zone:'',who:'',voice:''});
+ if(a.reports||a.diagram){document.querySelector(a.reports?'#reports':'.chain')?.scrollIntoView();return}
+ if(a.sector){set({topic:a.sector});$('observation')?.scrollIntoView();return}
  if(a.chain){const graph=document.querySelector('.chain');const y=graph&&graph.getBoundingClientRect().top;set({topic:a.chain});if(graph){const next=document.querySelector('.chain');if(next)window.scrollBy(0,next.getBoundingClientRect().top-Math.max(8,y))}}
  if(a.zone!==undefined)set({zone:a.zone});
- if(a.deskreset)set({topic:'',area:'',zone:'',who:'',voice:''});
+ if(a.deskreset)set({period:'30',topic:'',area:'',zone:'',who:'',voice:''});
  if(a.xsector)set({topic:a.xsector==='macro'?'':a.xsector,voice:a.xsector==='macro'?'macro':''});
  if(a.jumpdesk)set({page:a.jumpdesk,topic:a.pick,area:'',who:'',voice:''});
  if(a.group)set({group:a.group});
@@ -640,7 +720,7 @@ document.addEventListener('click',e=>{
  if(a.market)set({market:a.market,stock:''});
  if(a.clear)set({stock:'',topic:'',market:'all',q:'',source:'',rank:'',bucket:''});
 });
-document.addEventListener('change',e=>{if(['topic','stock','day','sort','source','rank','phase','collection','area','who'].includes(e.target.id)){limit=12;set({[e.target.id]:e.target.value})}});
+document.addEventListener('change',e=>{if(['topic','stock','day','sort','source','rank','phase','collection','area','period','who'].includes(e.target.id)){limit=12;set({[e.target.id]:e.target.value})}});
 document.addEventListener('change',e=>{if(e.target.id==='voice'){const v=e.target.value;limit=12;set({topic:v==='macro'?'':v,voice:v==='macro'?'macro':''})}});
 document.addEventListener('input',e=>{if(e.target.id==='query'){limit=12;set({q:e.target.value},true)}});
 const fallback=$('app').innerHTML, cacheKey='radar/brief/6';
