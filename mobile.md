@@ -39,10 +39,10 @@
 
 ## 利多线索
 
+- 12-30 22:10 · 芯片与制造 · 一般报道 · 国产大模型开始设计芯片！MiniMax M4完成加速器设计
+- 12-30 22:08 · 具身智能 · 一般报道 · Yuandian Robotics achieves mass production and delivery of 5,000 consumer-grade humanoid robots
 - 12-30 21:58 · 具身智能 · 一般报道 · AgiBot Unveils Hyper-Realistic Humanoid Robot NORA, Commercial Version Expected in 2027
-- 12-30 20:26 · 云与算力 · 一般报道 · 行云科技：签署2亿元服务器配件销售合同且已回款
-- 12-30 19:55 · 具身智能 · 一般报道 · RoboSense Launches SC1 Camera for Robot Training and Deployment
-- 12-30 19:20 · 加密资产 · 一般报道 · Metaplanet 携手 Nudge 筹备推出比特币奖励信用卡
+- 12-30 21:32 · 网络安全 · 一般报道 · MiniMax披露内部AI攻防实践推出网络安全解决方案美股US Stocks Quote - 外围新闻内容Golbal News Content
 
 ## 利空线索
 
