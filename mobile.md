@@ -38,9 +38,9 @@
 ## 利多线索
 
 - 12-30 07:51 · 具身智能 · 1X Ships First Neo Humanoid Robots, 2 Days Ahead Of Deadline
+- 12-30 07:41 · 具身智能 · Kawasaki Heavy president calls humanoid race for mass production &quot;almost meaningless&quot;
 - 12-30 07:15 · 大模型 · Anthropic, OpenAI, Google and Meta post $200,000+ jobs to win over residents near their data centers
 - 12-30 06:21 · 芯片与制造 · 谷歌预计2027年AI芯片产量追平英伟达 Meta敲定TPU算力订单
-- 12-30 06:18 · 量子科技 · Stock Market Today, Dec. 29: Rigetti Rises on Deployment of India&#x27;s Largest Working Quantum System
 
 ## 利空线索
 
