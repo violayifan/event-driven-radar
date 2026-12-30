@@ -220,7 +220,8 @@ QUERIES=[
  '("Morgan Stanley" OR "Goldman Sachs" OR UBS) (software OR AI OR semiconductor) outlook',
  '(Omdia OR "Counterpoint Research" OR Gartner OR IDC OR SEMI) (AI OR software OR chips) forecast',
  '("Goldman Sachs" OR "Morgan Stanley" OR IQVIA OR McKinsey) (healthcare OR robotics OR drug discovery) research',
- '(BloombergNEF OR IEA OR CoinShares) (electricity OR bitcoin OR power OR data centers) outlook',
+ '(BloombergNEF OR IEA) (electricity OR power OR data centers) outlook',
+ '(CoinShares OR Grayscale OR "Galaxy Research") (bitcoin OR crypto OR stablecoin OR digital asset) (outlook OR flows OR research)',
  '(Gartner OR IDC OR PitchBook) (cybersecurity OR quantum computing) forecast',
  '(招银国际 OR 交银国际 OR 招商香港) (科技 OR 医疗 OR 算力 OR 软件 OR 机器人)',
  '(中金公司 OR 华泰证券 OR 中信证券) (人工智能 OR 半导体 OR 存储 OR 创新药) 研报'

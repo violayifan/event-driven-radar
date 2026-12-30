@@ -38,6 +38,8 @@ AUTHORS={
 # Concise editorial readings of public posts, verified against their canonical IDs.
 # Snapshot date is derived from the post, never the last fetch time.
 NOTES=[
+ ('xiaomustock','2129922665985221020','memory models','他将模型缓存优化与存储需求变化联系起来。这个归因仍需验证，缓存层优化不能直接等同于全面替代 HBM。'),
+ ('xiaomustock','2127266928813367403','healthcare robot','他关注 AI 制药、机器人和物理 AI 的机会，同时提示线下验证能力可能制约研发速度。这是个人判断。'),
  ('IonQ_Inc','2130773130683580503','quantum','公司介绍与霍尼韦尔航空航天推进量子导航的合作，重点是卫星定位不可用场景。合作披露不等于交付收入。'),
  ('aleabitoreddit','2073793206408667392','memory chips','作者从美光广岛投资计划讨论对设备商和材料商的潜在传导。属于历史投资观点，须核对最新资本开支与交付。'),
  ('sama','2135841878721589325','models','他认为模型在部分任务上出现质变，呼吁政策关注，同时强调企业自身的安全责任。'),
@@ -158,7 +160,10 @@ def public_posts(cache,now):
 def cards(cache,now):
     saved=[dict(user=u,id=p,topics=t.split(),text=s,excerpt=False) for u,p,t,s in NOTES]
     posts=[]
+    used=set()
     for item in saved+cache.get('posts',[]):
+        if item['id'] in used:continue
+        used.add(item['id'])
         if item['user'] not in AUTHORS or not re.fullmatch(r'\d{18,20}',item['id']):
             continue
         t=when(item['id'])
