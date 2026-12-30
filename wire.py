@@ -18,6 +18,8 @@ from universe import MARKETS, market, WATCH_ONLY, TOPICS
 # One primary industry per listing. Shared issuer aliases link the A/H lines.
 THEMES = {t:v[:4] for t,v in TOPICS.items()}
 THEMES.update(
+    software=('软件应用','企业软件 OR AI应用 OR 金蝶 OR 金山办公 OR 广联达','enterprise software OR SaaS OR Salesforce OR ServiceNow OR Adobe','软件应用|企业软件|办公软件|工业软件|软件订阅|AI应用|企业智能体|agentic software|software subscription|enterprise software|SaaS|Agentforce|创意软件'),
+    healthcare=('医疗与 AI 医疗','AI医疗 OR 医疗AI OR 医疗大模型 OR 医疗器械 OR AI制药','healthcare AI OR medical imaging OR AI diagnostics OR Tempus AI OR GE HealthCare','医疗|醫療|诊疗|医学影像|智慧医院|创新药|AI制药|AI新药|药物研发|医疗器械|healthcare|health care|medical imaging|medical AI|clinical AI|AI diagnostics|drug discovery|clinical trial|digital health|AI radiology|AI in medicine'),
     chips=('芯片与制造','AI芯片 OR 中芯国际 OR 芯片设备 OR 台积电','Nvidia OR TSMC OR ASML OR AMD','芯片|半导体|GPU|NVIDIA|foundry|semiconductor|晶圆'),
     memory=('存储','存储芯片 OR 闪存 OR 内存 OR 美光','Micron OR HBM OR NAND OR DRAM OR Sandisk','存储|闪存|内存|HBM|DRAM|NAND|memory chip|SSD|flash prices'),
     cloud=('云与算力','云计算 OR 光模块 OR 服务器','Azure OR AWS OR cloud computing OR AI servers','云计算|云服务|光模块|服务器|Azure|AWS|cloud computing|AI servers'),
@@ -25,7 +27,7 @@ THEMES.update(
 GROUPS = {
 'models': {
 'model': 'hk00020 商汤|SenseTime;hk00100 MiniMax|稀宇;hk02513 智谱|Z.ai|GLM-;hk06682 第四范式|4Paradigm;hk09888 百度|Baidu|文心一言;sz002230 科大讯飞|讯飞星火;sz300418 昆仑万维|天工大模型;usANT.OQ Anthropic|Claude;usGOOGL.OQ Alphabet|Google|Gemini|谷歌;usMETA.OQ Meta Platforms|Llama|Meta AI',
-'software': 'sh688111 金山办公|WPS AI'},
+},
 'cyber': {
 'security': 'hk00700 腾讯安全|腾讯云安全|Tencent Cloud Security;sh601360 三六零|360安全;sh688561 奇安信;sz002268 电科网安;sz300369 绿盟科技;sz300454 深信服;usCRWD.OQ CrowdStrike;usFTNT.OQ Fortinet|飞塔;usNET.N Cloudflare;usOKTA.OQ Okta;usPANW.OQ Palo Alto Networks|派拓网络;usS.N SentinelOne;usZS.OQ Zscaler'},
 'quantum': {
@@ -53,7 +55,16 @@ GROUPS = {
 'network':'sz000938 紫光股份|新华三;usANET.N Arista Networks|Arista',
 'optics':'sz300308 中际旭创;sz300502 新易盛',
 'cloud':'hk09988 阿里巴巴|阿里云|Alibaba;usAMZN.OQ Amazon|AWS|亚马逊;usMSFT.OQ Microsoft|Azure|微软;usORCL.N Oracle|甲骨文',
-'software':'sh600588 用友网络|用友'},
+},
+'software':{
+'office':'sh688111 金山办公|WPS AI;sh688095 福昕软件|福昕PDF|Foxit;hk01357 美图公司|美图秀秀|Meitu;usADBE.OQ Adobe|Photoshop|Acrobat AI',
+'enterprise':'sh600588 用友网络|用友;sz300170 汉得信息;hk00268 金蝶国际|金蝶|Kingdee;hk02013 微盟集团|微盟|Weimob;usCRM.N Salesforce|赛富时|Agentforce;usNOW.N ServiceNow;usINTU.OQ Intuit|QuickBooks',
+'design':'sz002410 广联达|Glodon'},
+'healthcare':{
+'clinical':'sz300253 卫宁健康|卫宁软件;hk02506 讯飞医疗|訊飛醫療|Xunfei Healthcare;hk02158 医渡科技|醫渡科技|Yidu Tech;hk01833 平安好医生|平安健康医疗|Ping An Healthcare;usDOCS.N Doximity',
+'imaging':'sh688271 联影医疗|United Imaging;sz300760 迈瑞医疗|Mindray;usGEHC.OQ GE HealthCare|通用电气医疗|GE医疗',
+'diagnostic':'usTEM.OQ Tempus AI|Tempus Labs',
+'drug':'hk03696 英矽智能|Insilico Medicine;usRXRX.OQ Recursion Pharmaceuticals|Recursion Pharma'},
 'crypto': {
 'exchange':'hk00863 OSL集团|OSL Group|OSL交易所;hk03887 HashKey;usCOIN.OQ Coinbase;usHOOD.OQ Robinhood',
 'treasury':'usMSTR.OQ MicroStrategy|Strategy Inc','mining':'usMARA.OQ MARA Holdings|Marathon Digital|MARA;usRIOT.OQ Riot Platforms|Riot Blockchain',
@@ -70,8 +81,10 @@ for t, roles in GROUPS.items():
             aliases = names.split('|')
             POOL[s] = dict(name=aliases[0], m=market(s), topic=t, role=role, watch=s in WATCH_ONLY)
             ticker = s[2:].split('.')[0]
-            if market(s)=='us' and len(ticker)>2 and ticker not in ('NET','ANT','IBM'):
+            if market(s)=='us' and len(ticker)>2 and ticker not in ('NET','ANT','IBM','NOW','CRM','DOCS','TEM'):
                 aliases.append(ticker)
+            if ticker in ('NOW','CRM','DOCS','TEM'):
+                aliases.append('$'+ticker)
             MATCH[s] = re.compile('|'.join('(?<![a-z0-9])'+re.escape(n)+'(?![a-z0-9])' if n.isascii() else re.escape(n) for n in aliases),re.I)
 
 def clock(m,d,opening=False):
@@ -103,8 +116,8 @@ def quote(s, now):
 
 RISK = {
     38:r'禁售|出口管制|限制出口|export (?:curbs?|ban|restrictions?)|blocked from|blacklist',
-    37:r'立案|调查|制裁|被罚|违约|破产|regulatory probe|investigat|sanction|bankrupt|fined',
-    36:r'订单(?:取消|削减|下降|下滑)|砍单|下调.{0,8}(?:指引|预期)|需求(?:下滑|疲软)|cuts? (?:outlook|guidance)|lowers? forecast|orders? (?:cut|cancel|fall)|loses? contract|weak demand',
+    37:r'临床试验失败|未达到主要终点|未达主要终点|监管拒批|临床试验暂停|(?:misses?|fails? to meet) (?:its )?primary endpoint|clinical hold|(?:FDA|NMPA) rejects?|立案|调查|制裁|被罚|违约|破产|regulatory probe|investigat|sanction|bankrupt|fined',
+    36:r'续费率(?:下滑|降低)|订阅收入(?:下降|下滑)|客户流失率上升|subscription revenue (?:declines?|falls?)|订单(?:取消|削减|下降|下滑)|砍单|下调.{0,8}(?:指引|预期)|需求(?:下滑|疲软)|cuts? (?:outlook|guidance)|lowers? forecast|orders? (?:cut|cancel|fall)|loses? contract|weak demand',
     35:r'停产|暂停|中断|召回|延期|推迟|被叫停|(?:CEO|首席执行官|董事长).{0,20}(?:离职|辞职|下台|steps down|leaves|resigns)|halt|delay|recall|outage|disruption',
     33:r'被盗|泄露|遭(?:受|遇).{0,10}攻击|漏洞|breach|hacked|hit by|data leak',
     22:r'裁员|layoffs?|cuts? jobs',18:r'被诉|诉讼|被起诉|索赔|lawsuit|sued|litigation'}
@@ -116,6 +129,13 @@ POSITIVE = {
 DENIAL = r'不实|辟谣|澄清|未受影响|并未|不涉及|could one|could this|may launch|否认|有望|传闻|没被盗|被曝|传出|据报|rumou?r|denies|denied|not affected|no impact|unaffected|[?？]'
 CHAT = r'股价|涨跌|领涨|个股|盘点|主力|涨停|price target|stock (?:price|jumps|surges)|shares (?:rise|fall)|analyst rating|should you'
 LINK = {
+    'enterprise':r'企业软件|企业管理软件|enterprise software|SaaS',
+    'office':r'办公软件|文档智能|创意软件|office software|creative software',
+    'design':r'建筑软件|BIM软件|construction software',
+    'clinical':r'临床决策支持|医院信息系统|电子病历|clinical workflow|digital health|clinical AI',
+    'imaging':r'医学影像|影像诊断|medical imaging|AI radiology',
+    'diagnostic':r'精准医疗|AI诊断|AI diagnostics|precision medicine',
+    'drug':r'AI制药|AI新药|AI drug discovery',
     'dram':r'HBM|DRAM|内存涨价','flash':r'NAND|闪存','foundry':r'晶圆代工|foundry',
     'equipment':r'光刻机|晶圆设备|lithography','compute':r'算力芯片|AI芯片|GPU',
     'server':r'AI服务器|AI servers','optics':r'光模块|transceiver','quantum':r'量子计算机|quantum computer',
@@ -162,6 +182,19 @@ def classify(x):
     pos=next((k for k,r in POSITIVE.items() if re.search(r,a,re.I)),'')
     tier,weight,origin=grade(x)
     tone,kind,why,context=direction(a,sev,pos,DENIAL_RE.search(a) or NOISE.search(a),bool(x.get('named')))
+    if re.search(r'遭.{0,10}攻击|盗划|遭黑客|系统被攻破|安全被.{0,6}攻破|发布.{0,4}(?:预警|风险提示)',a) and not re.search('演练|阻止|成功拦截|辟谣|否认',a):
+        tone,kind,why,context=-1,'安全事件','安全事件或预警，需区分受影响机构和预警发布方',True
+    if 'software' in topics and re.search(r'software delivery$|delivery platform$',a,re.I) and not re.search(r'launch|unveil|deploy',a,re.I):
+        tone,kind,why,context=0,'跟踪','业务描述不等于确认交付',True
+    if 'healthcare' in topics:
+        if re.search(r'递交.{0,8}申请|提交.{0,8}申请|受理.{0,6}申请|申请获受理|进入.{0,8}临床试验|启动.{0,5}临床试验|获准开展临床|files? for approval|submits?.{0,16}(?:application|FDA)|begins? clinical trial',a,re.I) and not sev:
+            tone,kind,why,context=0,'待核','申请受理或进入试验，尚不能确认上市销售',True
+        elif re.search(r'临床试验失败|未达(?:到)?主要终点|监管拒批|(?:misses?|fails? to meet) (?:its )?primary endpoint|(?:FDA|NMPA) rejects?',a,re.I) and not DENIAL_RE.search(a):
+            tone,kind,why,context=-1,'风险','临床或监管节点不及预期，需核对公告',False
+        elif not sev and not DENIAL_RE.search(a) and re.search(r'获批上市|获得.{0,14}注册证|获准上市|receives? FDA clearance|FDA clears|granted FDA clearance|FDA approves',a,re.I):
+            tone,kind,why,context=1,'审批进展','取得监管进展，后续核对医院采购、支付与落地',False
+    if 'software' in topics and not sev and not DENIAL_RE.search(a) and re.search(r'订阅收入同比增长|续费率提升|(?:ARR|subscription revenue) (?:surges?|grows?|rises?|increases?)',a,re.I):
+        tone,kind,why,context=1,'景气','订阅收入或留存改善，仍需核对毛利与回款',False
     roles=parties(a,hits,tone,kind)
     comment=bool(re.search(CHAT+'|slips|shares? slide|intraday|slumps|stock falls|stocks? drop|rating downgrade',a,re.I))
     if kind in ('价格承压','研究观点'):
@@ -184,6 +217,9 @@ RESEARCH={
                'TrendForce OR Omdia OR Counterpoint OR "Morgan Stanley" NAND OR DRAM OR semiconductor'),
 }
 def section(a):
+    for key in ('healthcare','software'):
+        if re.search(THEMES[key][3],a,re.I):
+            return key
     if re.search(r'HBM|DRAM|NAND|存储|内存|flash prices|memory prices|memory chip',a,re.I):
         return 'memory'
     if re.search(r'cybersecurity|网络安全|勒索',a,re.I):
@@ -333,5 +369,5 @@ def collect_news(now,old):
         for r in rows:
             r.pop('semiChecked',None)
         rows[0]['semiChecked']=now.isoformat()
-    return rows,dict(feeds=len(feeds),announcements=bool(filings),researchFeeds=len(reports),
+    return rows,dict(feeds=len(feeds),feedTotal=len(keys),announcements=bool(filings),researchFeeds=len(reports),
                      semiChecked=checked.isoformat() if checked else None,semiOk=bool(letters) or not reload)
