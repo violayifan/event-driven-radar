@@ -46,5 +46,5 @@
 
 - 12-30 10:49 · 网络安全 · 一般报道 · AI黑客夜袭50多家支付机构！有企业账户被盗数百万，银行紧急喊拔U盾，监管连夜提示！网络安全股持续活跃...
 - 12-30 10:38 · 网络安全 · 一般报道 · Apache Software Foundation Breached via Public Syncope Demo, Exposing Backups and Credentials
-- 12-30 09:53 · 存储 · 一般报道 · 存储热潮迎拐点，机构预测：明年Q1 DRAM合约价涨幅收敛
 - 12-30 09:36 · 云与算力 · 一般报道 · 皮革厂蹭上“算力光模块”，董事长、董秘信披违规被罚
+- 12-30 09:20 · 存储 · 一般报道 · Memory Peak Theory Gains Ground as NAND Prices Set to Fall
