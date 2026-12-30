@@ -44,7 +44,7 @@
 
 ## 利空线索
 
+- 12-30 08:04 · 网络安全 · 新加坡博彩公司遭网络攻击，近50万人信息泄露
 - 12-30 06:42 · 加密资产 · Stock perps halted at Coinbase and Kalshi: what US traders need to know
 - 12-30 06:30 · 加密资产 · US judge halts single-stock perpetuals on Kalshi, Coinbase, Bitnomial
 - 12-30 05:56 · 加密资产 · U.S. Court Halts Single-Stock Derivatives Trading on Kalshi, Coinbase
-- 12-30 05:54 · 加密资产 · Judge Halts Stock Perpetuals Approvals at Coinbase, Kalshi and Bitnomial
