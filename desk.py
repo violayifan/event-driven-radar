@@ -8,7 +8,8 @@ import re
 from urllib.parse import urlencode,urlsplit
 import xml.etree.ElementTree as ET
 
-from sector_map import CHAIN, EDGES, READINGS
+from sector_map import CHAIN, EDGES
+from reports import DAYS, collection, eligible, recent, refresh
 from voices import AUTHORS, cards, download, parallel, public_posts, subjects
 
 UTC=timezone.utc
@@ -145,32 +146,7 @@ def topic_tags(title):
     return sorted(set([t for t in subjects(title) if t in CHAIN]+[k for k,p in FILTERS.items() if re.search(p,title,re.I)]))
 
 
-HK_LIST='https://www.cmschina.com.hk/Research/HK-Research'
-GLOBAL={
- '高盛':('goldmansachs.com','Goldman Sachs|高盛'),
- '摩根士丹利':('morganstanley.com','Morgan Stanley|大摩|摩根士丹利'),
- '摩根大通':('jpmorgan.com',r'J\.?P\.?\s?Morgan|摩根大通'),
- '瑞银':('ubs.com',r'\bUBS\b|瑞银'),
- 'Gartner':('gartner.com','Gartner'),
- 'IDC':('idc.com',r'\bIDC\b'),
- 'Omdia':('omdia.com','Omdia'),
- 'Counterpoint':('counterpointresearch.com','Counterpoint Research'),
- 'SEMI':('semi.org',r'\bSEMI\b'),
- '国际能源署':('iea.org',r'\bIEA\b|国际能源署'),
- '彭博新能源财经':('about.bnef.com','BloombergNEF|BNEF|彭博新能源财经'),
- '国际机器人联合会':('ifr.org','International Federation of Robotics'),
- 'CoinShares':('coinshares.com','CoinShares'),
- '麦肯锡':('mckinsey.com','McKinsey|麦肯锡'),
- 'IQVIA':('iqvia.com','IQVIA'),
- 'PitchBook':('pitchbook.com','PitchBook'),
- 'CB Insights':('cbinsights.com','CB Insights'),
- '招银国际':('cmbi.com.hk','招银国际|招銀國際|CMB International'),
- '交银国际':('bocomgroup.com','交银国际|交銀國際|BOCOM International'),
- '招商证券国际':('cmschina.com.hk','招商证券国际|招商香港|招商證券國際'),
- '中信证券':('citics.com','中信证券'),
- '华泰证券':('htsc.com.cn','华泰证券'),
- '中金公司':('cicc.com','中金公司|中金研报'),
-}
+HK_LIST='https://www.cmbi.com.hk/market-stockreview?lang=cn'
 def geography(name):
     if re.search(r'香港|中银国际|招商证券国际|招银国际|交银国际|中泰国际|建银国际',name):return 'hk'
     if name=='TrendForce':return 'tw'
@@ -178,66 +154,24 @@ def geography(name):
     return 'global'
 
 def hk_research(now):
+    # Only the public research list with first-party PDF embeds.
+    html=download(HK_LIST)
     rows=[]
-    for block in re.findall(r'<tr\b[^>]*>(.*?)</tr>',download(HK_LIST),re.S|re.I):
-        if 'reportClick(' not in block:continue
-        values=[clean(v) for v in re.findall(r'<td\b[^>]*>(.*?)</td>',block,re.S|re.I)]
-        if len(values)<3:continue
-        title,d=values[0],values[-1]
-        if not re.fullmatch(r'\d{4}-\d\d-\d\d',d) or not re.search('[一-鿿]',title) or d>now.astimezone(SG).date().isoformat():continue
-        themes=topic_tags(title)
-        if themes:
-            rows.append(dict(title=title[:180],topics=themes,source='招商证券国际',date=d,kind='券商题录',url=HK_LIST))
+    for match in re.finditer(r'href="(https://www\.cmbi\.com\.hk/article/\d+\.html\?lang=cn)">\s*<div class="date">(.{1,750}?)</td>',html,re.S):
+        url,detail=match.groups()
+        values=re.findall(r'<div class="(?:year|day-month)">\s*([\d-]+)\s*</div>',detail)
+        if len(values)!=2:continue
+        day='-'.join(values)
+        title=clean(detail.split('<td>')[-1])[:180]
+        topics=topic_tags(title)
+        if topics and eligible(title) and recent(day,now) and re.search('[一-鿿]',title):
+            rows.append(dict(date=day,title=title,topics=topics,source='招银国际',url=url))
     return rows
-
-def global_query(q,now):
-    lang='CN' if re.search('[一-鿿]',q) else 'US'
-    params=dict(q=q+' when:14d',hl='zh-CN' if lang=='CN' else 'en-US',gl=lang,ceid='CN:zh-Hans' if lang=='CN' else 'US:en')
-    entries=ET.fromstring(download('https://news.google.com/rss/search?'+urlencode(params)))
-    results=[]
-    for item in entries.findall('./channel/item'):
-        node=item.find('source')
-        if node is None:continue
-        link=item.findtext('link','')
-        if not link.startswith('https://news.google.com/'):continue
-        d=parsedate_to_datetime(item.findtext('pubDate')).astimezone(UTC)
-        if not now-timedelta(days=14)<=d<=now:continue
-        src=(node.text or '').strip()[:50]
-        title=clean(item.findtext('title','')).removesuffix(' - '+src)[:185]
-        tags=topic_tags(title)
-        if not tags or re.search('lawsuit|we are hiring|hiring for|诉讼|招募|征集|招聘',title,re.I):continue
-        host=urlsplit(node.get('url','')).hostname or ''
-        for name,(site,pattern) in GLOBAL.items():
-            first=host==site or host.endswith('.'+site)
-            if not first and not (re.search(pattern,title,re.I) and re.search(
-                r'(?:forecast|project|report|analyst|outlook|estimate|sees|predict|expects|research|warns|according to|revises|upgrades?|downgrades?|预计|研究|认为|预测|看好|研报|上调|下调|发布|展望|指出|[:：])',title,re.I)):continue
-            results.append(dict(date=d.astimezone(SG).date().isoformat(),title=title,topics=tags,source=name,
-                                via=src,kind='机构原文' if first else '机构引述',url=link))
-            break
-    return sorted(results,key=lambda x:x['date'],reverse=True)[:12]
-
-QUERIES=[
- '("Morgan Stanley" OR "Goldman Sachs" OR UBS) (software OR AI OR semiconductor) outlook',
- '(Omdia OR "Counterpoint Research" OR Gartner OR IDC OR SEMI) (AI OR software OR chips) forecast',
- '("Goldman Sachs" OR "Morgan Stanley" OR IQVIA OR McKinsey) (healthcare OR robotics OR drug discovery) research',
- '(BloombergNEF OR IEA) (electricity OR power OR data centers) outlook',
- '(CoinShares OR Grayscale OR "Galaxy Research") (bitcoin OR crypto OR stablecoin OR digital asset) (outlook OR flows OR research)',
- '(Gartner OR IDC OR PitchBook) (cybersecurity OR quantum computing) forecast',
- '(招银国际 OR 交银国际 OR 招商香港) (科技 OR 医疗 OR 算力 OR 软件 OR 机器人)',
- '(中金公司 OR 华泰证券 OR 中信证券) (人工智能 OR 半导体 OR 存储 OR 创新药) 研报'
-]
-def professional(key,now):
-    if isinstance(key,int):return broker_page(key,now)
-    if key=='hk':return hk_research(now)
-    return global_query(key,now)
-
-def institution_key(r):
-    return r['source'],re.sub(r'[\W_]+','',r['title'].casefold())[:65]
 
 def broker_page(page,now):
     day=now.astimezone(SG).date()
     args=dict(industryCode='*',pageSize=100,industry='*',rating='*',ratingChange='*',
-              beginTime=day-timedelta(days=15),endTime=day,pageNo=page,p=page,fields='',qType=1,
+              beginTime=day-timedelta(days=DAYS-1),endTime=day,pageNo=page,p=page,fields='',qType=1,
               orgCode='',author='',rcode='',beginRating='*',endRating='*')
     raw=json.loads(download('https://reportapi.eastmoney.com/report/list?'+urlencode(args,safe='*')))
     rows=[]
@@ -247,39 +181,11 @@ def broker_page(page,now):
         title=clean(v['title'])[:180]
         topics=topic_tags(title)
         d=v['publishDate'][:10]
-        if not topics or not v.get('orgSName') or d>day.isoformat():continue
+        if not eligible(title) or not topics or not v.get('orgSName') or not recent(d,now):continue
         if not re.search('证券|研究院|智库|大公国际|咨询|太平洋',v['orgSName']):continue
         rows.append(dict(title=title,topics=topics,source=v['orgSName'][:45],date=d,kind='券商题录' if '证券' in v['orgSName'] or v['orgSName']=='太平洋' else '研究题录',
             url='https://data.eastmoney.com/report/zw_industry.jshtml?infocode='+code))
     return rows
-
-def broker_summary(url):
-    # Only public text. Extract one short observation when present; do not infer an analyst rating.
-    if not re.fullmatch(r'https://data\.eastmoney\.com/report/zw_industry\.jshtml\?infocode=AP\d+',url):return ''
-    page=download(url)
-    body=page.split('class="ctx-content">',1)[-1].split('</div>',1)[0] if 'class="ctx-content">' in page else ''
-    for p in re.findall(r'<p[^>]*>(.*?)</p>',body,re.S):
-        for sentence in re.split(r'[。！？]',clean(p)):
-            if 14<=len(sentence)<=46 and not sentence.startswith(('风险','声明','免责声明')) and re.search('需求|增长|降本|下降|风险|技术|渗透|资本开支|订单|产能|商业化|扩产|收入',sentence) and not re.search('推荐|证券代码|评级|标的|建议买入',sentence):
-                return sentence+'。'
-    return ''
-
-def research_cards(items,news,now):
-    rows=list(item for item in items if item['date']>=(now-timedelta(days=31)).date().isoformat())
-    for x in news:
-        if x.get('tier') not in ('机构原文','机构引述'):continue
-        tags=[k for k in x['topics'] if k in CHAIN]
-        if not tags:continue
-        date=datetime.fromisoformat(x['published']).astimezone(SG).date().isoformat()
-        rows.append(dict(title=x['title'],url=x['url'],source=x['origin'],via=x['source'],date=date,topics=tags,
-                         kind=x['tier'],summary=x['why'] if x['tone'] else '标题未给出确定方向，需查看公开原文。',rule=True))
-    unique={}
-    for r in rows:
-        if re.search(r'风险提示|免责声明',r.get('excerpt','')):
-            r={k:v for k,v in r.items() if k!='excerpt'}
-            r['kind']='研究题录'
-        unique.setdefault(institution_key(r),dict(r,region=geography(r['source'])))
-    return sorted(unique.values(),key=lambda r:r['date'],reverse=True)[:260]
 
 def pull(state,now):
     stamp=now.isoformat()
@@ -293,22 +199,16 @@ def pull(state,now):
         for x in old:
             if datetime.fromisoformat(x['published'])>=now-timedelta(days=7):pooled.setdefault(x['url'],x)
         state['macro']=dict(rows=macro_cards(list(pooled.values()),now)[:130],checked=stamp,feeds=sum(bool(a) for a in groups.values()))
-    if due('broker',90):
-        old=state.get('broker',{}).get('rows',[])
-        pages=parallel(lambda i:professional(i,now),[1,2,3,'hk']+QUERIES)
-        gathered={institution_key(x):x for page in pages.values() for x in page or []}
-        for model in old:
-            if model.get('excerpt') or institution_key(model) not in gathered:
-                gathered[institution_key(model)]=model
-        ranked=sorted(gathered.values(),key=lambda r:r['date'],reverse=True)
-        to_read=[]
-        for t in CHAIN:
-            first=next((v for v in ranked if t in v['topics'] and v['url'].startswith('https://data.eastmoney.com/') and v['date']>=(now-timedelta(days=7)).date().isoformat()),None)
-            if first and 'excerpt' not in first:to_read.append(first['url'])
-        for url,sentence in parallel(broker_summary,dict.fromkeys(to_read)).items():
-            if sentence:
-                next(r for r in ranked if r['url']==url).update(excerpt=sentence,kind='公开摘要')
-        state['broker']=dict(rows=ranked[:230],checked=stamp,feeds=sum(bool(p) for p in pages.values()),total=len(pages))
+    if due('broker',90) or (state.get('broker',{}).get('rows') and 'reports' not in state['broker']):
+        previous=state.get('broker',{})
+        pages=parallel(lambda i:hk_research(now) if i=='hk' else broker_page(i,now),[1,2,3,'hk'])
+        rows={x['url']:x for page in pages.values() for x in page or []}
+        for item in previous.get('rows',[]):
+            rows.setdefault(item['url'],item)
+        block=dict(previous,rows=sorted(rows.values(),key=lambda r:r['date'],reverse=True)[:350],
+                   checked=stamp,feeds=sum(bool(p) for p in pages.values()),total=len(pages))
+        refresh(block,now)
+        state['broker']=block
     if due('x',90):
         state['x']=public_posts(state.get('x',{}),now)
     return state
@@ -317,9 +217,10 @@ def overview(state,data,now):
     macro=state.get('macro',{})
     broker=state.get('broker',{})
     x=state.get('x',{})
-    return dict(chain=CHAIN,edges=EDGES,readings=[[*r,geography(r[2])] for r in READINGS],
-        macro=macro_cards(macro.get('rows',[]),now),research=research_cards(broker.get('rows',[]),data['news'],now),
-        posts=cards(x,now),authors=AUTHORS,checks={k:{a:v for a,v in block.items() if a in ('checked','feeds','profiles','total')}
+    reports=[dict(r,region=geography(r['source'])) for r in collection(broker,now)]
+    return dict(chain=CHAIN,edges=EDGES,researchDays=DAYS,
+        macro=macro_cards(macro.get('rows',[]),now),research=reports,
+        posts=cards(x,now),authors=AUTHORS,checks={k:{a:v for a,v in block.items() if a in ('checked','feeds','profiles','total','overseas')}
             for k,block in state.items()})
 
 def main():
@@ -333,6 +234,7 @@ def main():
     (out/'insights.json').write_text(json.dumps(desk,ensure_ascii=False,separators=(',',':'),allow_nan=False))
     CACHE.write_text(json.dumps(state,ensure_ascii=False,separators=(',',':'),allow_nan=False)+'\n')
     print('desk coverage',desk['desk']['checks'])
+    print('recent research',len(desk['desk']['research']),'automatic',len(state.get('broker',{}).get('reports',[])))
 
 if __name__=='__main__':
     main()
