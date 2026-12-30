@@ -39,14 +39,14 @@
 
 ## 利多线索
 
+- 12-30 22:25 · 具身智能 · 一般报道 · Micropolis Robotics and Orbital Gridworks sign power systems deal
+- 12-30 22:20 · 芯片与制造 · 一般报道 · ASML secures €6.5 billion order from South Korean chipmaker SK Hynix
 - 12-30 22:10 · 芯片与制造 · 一般报道 · 国产大模型开始设计芯片！MiniMax M4完成加速器设计
-- 12-30 22:08 · 具身智能 · 一般报道 · Yuandian Robotics achieves mass production and delivery of 5,000 consumer-grade humanoid robots
-- 12-30 21:58 · 具身智能 · 一般报道 · AgiBot Unveils Hyper-Realistic Humanoid Robot NORA, Commercial Version Expected in 2027
-- 12-30 21:32 · 网络安全 · 一般报道 · MiniMax披露内部AI攻防实践推出网络安全解决方案美股US Stocks Quote - 外围新闻内容Golbal News Content
+- 12-30 22:09 · 具身智能 · 一般报道 · AGIBOT unveils NORA, a humanoid robot built to dance and entertain crowds
 
 ## 利空线索
 
+- 12-30 23:05 · 存储 · 一般报道 · Sandisk: Rising DRAM Costs Are Less Of A Threat Than Falling NAND Prices (SNDK)
+- 12-30 22:37 · 存储 · 一般报道 · Sandisk Stock Is Down 70% As Flash Prices Could Drop 8% Next Quarter
 - 12-30 22:04 · 云与算力 · 一般报道 · Judge temporarily freezes tax break for $43B Oracle, OpenAI data center near Saline
 - 12-30 20:25 · 网络安全 · 一般报道 · Cybersecurity Stocks Climb in Premarket as Google AI Code Theft, RS Group Breach Rattle Investors
-- 12-30 20:16 · 网络安全 · 一般报道 · 新加坡遭网攻致信息泄露事件频发 波及博彩金融医疗等行业
-- 12-30 20:00 · 存储 · 一般报道 · Micron Stock Forecast: MU Loses $774.99 as DRAM Price Gains Slow
