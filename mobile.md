@@ -39,10 +39,10 @@
 
 ## 利多线索
 
+- 12-30 18:09 · 具身智能 · 一般报道 · The Robot Daily Launches AI-Powered Global News Platform Covering Humanoid Robotics and Embodied AI
 - 12-30 17:30 · 加密资产 · 一般报道 · HashKey Exchange完成首批大额冷钱包地址迁移，持续推进后量子安全部署
 - 12-30 16:35 · 具身智能 · 一般报道 · 苏州吴中区举行消费级人形机器人量产下线交付仪式
 - 12-30 16:02 · 量子科技 · 一般报道 · Rigetti Computing jumps 7% after deploying India&#x27;s largest operational quantum computer
-- 12-30 15:58 · 具身智能 · 一般报道 · 波士顿动力拟增资1万亿韩元，为2028年人形机器人量产铺路
 
 ## 利空线索
 
