@@ -44,7 +44,7 @@
 
 ## 利空线索
 
+- 12-30 13:57 · 存储 · 一般报道 · Sandisk Share Price Slumps Nearly 70% From Record Closing High; NAND Price Concerns and AI Risks Weigh on Stock
 - 12-30 10:49 · 网络安全 · 一般报道 · AI黑客夜袭50多家支付机构！有企业账户被盗数百万，银行紧急喊拔U盾，监管连夜提示！网络安全股持续活跃...
 - 12-30 10:38 · 网络安全 · 一般报道 · Apache Software Foundation Breached via Public Syncope Demo, Exposing Backups and Credentials
 - 12-30 10:13 · 芯片与制造 · 一般报道 · Jensen Huang Returns to Post One Month Later: NVIDIA Faces Rising GPU Order Cancellations
-- 12-30 09:36 · 云与算力 · 一般报道 · 皮革厂蹭上“算力光模块”，董事长、董秘信披违规被罚
