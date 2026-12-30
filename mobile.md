@@ -37,10 +37,10 @@
 
 ## 利多线索
 
+- 12-30 08:25 · 芯片与制造 · 澜起科技量产两款客户端PMIC产品 拓展内存模组配套芯片布局
 - 12-30 07:51 · 具身智能 · 1X Ships First Neo Humanoid Robots, 2 Days Ahead Of Deadline
 - 12-30 07:41 · 具身智能 · Kawasaki Heavy president calls humanoid race for mass production &quot;almost meaningless&quot;
 - 12-30 07:15 · 大模型 · Anthropic, OpenAI, Google and Meta post $200,000+ jobs to win over residents near their data centers
-- 12-30 06:21 · 芯片与制造 · 谷歌预计2027年AI芯片产量追平英伟达 Meta敲定TPU算力订单
 
 ## 利空线索
 
