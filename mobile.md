@@ -45,10 +45,10 @@
 
 ## 利多线索
 
+- 12-31 05:29 · 芯片与制造 · 一般报道 · Nvidia: Setting Out My Top Pick For 2027 (Rating Upgrade) (NASDAQ:NVDA)
 - 12-31 05:23 · 具身智能 · 一般报道 · Why demos don’t ship: Inside Anyware Robotics’ deployment engine for physical AI
 - 12-31 00:00 · 量子科技 · 公司公告 · 国盾量子:关于签订专利实施许可合同暨关联交易的公告
 - 12-31 03:10 · 医疗与 AI 医疗 · 一般报道 · Fujifilm to deploy real-time AI diagnostics in medical imaging
-- 12-31 01:30 · 网络安全 · 一般报道 · 以太坊联合创始人Vitalik Buterin发布抗量子安全账户升级提案
 
 ## 利空线索
 
