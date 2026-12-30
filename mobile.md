@@ -38,9 +38,9 @@
 ## 利多线索
 
 - 12-30 10:06 · 网络安全 · 机构引述 · Goldman Sachs: AI Security Spending to Grow 50% Annually, Cybersecurity Becomes a Fixed Cost for Enterprises
+- 12-30 11:08 · 具身智能 · 一般报道 · World&#x27;s largest humanoid robot maker unveils AI idol that can sing, dance and interact with fans
 - 12-30 10:57 · 加密资产 · 一般报道 · Changer+ 稳定币钱包全球安装量突破150万后，率先推出面向所有用户的行业首创“钱包评分”
 - 12-30 09:19 · 具身智能 · 一般报道 · 元点机器人达成5000 台消费级人形机器人量产交付
-- 12-30 09:03 · 芯片与制造 · 一般报道 · Google Scales Up Chip Business to Challenge NVIDIA, Launching 700 Billion Yuan AI Computing Power &quot;Star Wars&quot;
 
 ## 利空线索
 
