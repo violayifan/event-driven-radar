@@ -46,7 +46,7 @@
 
 ## 利空线索
 
+- 12-30 15:05 · 存储 · 一般报道 · AI Server Demand Diverts Capacity: Mobile DRAM Prices Surge 21% While NAND Falls 8%, Memory Market Polarizes
 - 12-30 15:02 · 网络安全 · 一般报道 · Fronius confirms limited ransomware attack and extortion attempt
 - 12-30 13:57 · 存储 · 一般报道 · Sandisk Share Price Slumps Nearly 70% From Record Closing High; NAND Price Concerns and AI Risks Weigh on Stock
 - 12-30 10:49 · 网络安全 · 一般报道 · AI黑客夜袭50多家支付机构！有企业账户被盗数百万，银行紧急喊拔U盾，监管连夜提示！网络安全股持续活跃...
-- 12-30 10:38 · 网络安全 · 一般报道 · Apache Software Foundation Breached via Public Syncope Demo, Exposing Backups and Credentials
