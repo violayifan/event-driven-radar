@@ -45,6 +45,6 @@
 ## 利空线索
 
 - 12-30 09:20 · 存储 · 一般报道 · Memory Peak Theory Gains Ground as NAND Prices Set to Fall
+- 12-30 09:20 · 存储 · 一般报道 · Memory Peak Theories Mount as NAND Prices Fall Next Quarter
 - 12-30 09:08 · 网络安全 · 一般报道 · 谷歌遭黑客入侵 两款大模型代码被盗 AI安全神话破灭
 - 12-30 09:01 · 网络安全 · 一般报道 · 韩国移民网站数据泄露，约39.8万条记录受影响
-- 12-30 08:59 · 网络安全 · 一般报道 · 离谱！谷歌最强闭源大模型被盗了，还主打的“网络安全”
