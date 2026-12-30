@@ -40,9 +40,9 @@
 ## 利多线索
 
 - 12-30 16:02 · 量子科技 · 一般报道 · Rigetti Computing jumps 7% after deploying India&#x27;s largest operational quantum computer
+- 12-30 15:53 · 存储 · 一般报道 · 澜起科技宣布量产两款客户端PMIC：面向LPCAMM2和DDR5 DIMM形态
+- 12-30 15:28 · 具身智能 · 一般报道 · AI² Robotics Releases AlphaBrain 2.0 Embodied Model With Hour-Scale Memory
 - 12-30 15:25 · 网络安全 · 一般报道 · GCSA正式发布进攻性安全大模型MANTA，启动全球公测
-- 12-30 14:58 · 芯片与制造 · 一般报道 · Oracle Secures $15.7B Broadcom Deal for OpenAI Chips
-- 12-30 14:49 · 具身智能 · 一般报道 · 澳鹏数据发布具身智能四大核心能力体系， 推动物理世界数据生产迈向工程化
 
 ## 利空线索
 
