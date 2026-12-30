@@ -39,10 +39,10 @@
 
 ## 利多线索
 
+- 12-30 19:07 · 具身智能 · 一般报道 · 何小鹏：小鹏人形机器人三到四年内利润或超汽车，IRON明年1月量产
 - 12-30 18:42 · 具身智能 · 一般报道 · Chinese robotics giant unveils singing and dancing robot idol
 - 12-30 18:21 · 具身智能 · 一般报道 · 深蓝财经推出AI驱动的全球机器人媒体The Robot Daily
 - 12-30 18:09 · 具身智能 · 一般报道 · The Robot Daily Launches AI-Powered Global News Platform Covering Humanoid Robotics and Embodied AI
-- 12-30 17:30 · 加密资产 · 一般报道 · HashKey Exchange完成首批大额冷钱包地址迁移，持续推进后量子安全部署
 
 ## 利空线索
 
