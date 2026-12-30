@@ -39,14 +39,14 @@
 
 ## 利多线索
 
+- 12-31 00:00 · 量子科技 · 公司公告 · 国盾量子:关于签订专利实施许可合同暨关联交易的公告
 - 12-30 22:25 · 具身智能 · 一般报道 · Micropolis Robotics and Orbital Gridworks sign power systems deal
 - 12-30 22:20 · 芯片与制造 · 一般报道 · ASML secures €6.5 billion order from South Korean chipmaker SK Hynix
 - 12-30 22:10 · 芯片与制造 · 一般报道 · 国产大模型开始设计芯片！MiniMax M4完成加速器设计
-- 12-30 22:09 · 具身智能 · 一般报道 · AGIBOT unveils NORA, a humanoid robot built to dance and entertain crowds
 
 ## 利空线索
 
+- 12-31 00:00 · 云与算力 · 公司公告 · 中际旭创:关于特定股东及其一致行动人部分股票进行质押交易、解除质押及延期购回的公告
+- 12-31 00:00 · 医疗与 AI 医疗 · 公司公告 · 联影医疗:联影医疗关于调整部分募投项目内部投资结构及延期的公告
 - 12-30 23:55 · 云与算力 · 一般报道 · Coinbase Data Breach Lawsuit Investigation
 - 12-30 23:26 · 网络安全 · 一般报道 · SentinelOne climbs 9% as cybersecurity shares rise on Google AI-code breach (S)
-- 12-30 23:15 · 加密资产 · 一般报道 · 韩国以韩元稳定币风险为由叫停 Naver-Upbit 交易
-- 12-30 23:05 · 存储 · 一般报道 · Sandisk: Rising DRAM Costs Are Less Of A Threat Than Falling NAND Prices (SNDK)
