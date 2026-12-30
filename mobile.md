@@ -37,14 +37,14 @@
 
 ## 利多线索
 
+- 12-30 12:35 · 芯片与制造 · 一般报道 · 澜起科技拓展产品版图：两款客户端内存PMIC芯片实现量产
+- 12-30 12:30 · 大模型 · 一般报道 · 原力灵机临界点签约共研，回应大模型冲击
 - 12-30 11:45 · 芯片与制造 · 一般报道 · 澜起科技成功量产两款客户端内存PMIC芯片
 - 12-30 10:06 · 网络安全 · 机构引述 · Goldman Sachs: AI Security Spending to Grow 50% Annually, Cybersecurity Becomes a Fixed Cost for Enterprises
-- 12-30 11:08 · 具身智能 · 一般报道 · World&#x27;s largest humanoid robot maker unveils AI idol that can sing, dance and interact with fans
-- 12-30 10:57 · 加密资产 · 一般报道 · Changer+ 稳定币钱包全球安装量突破150万后，率先推出面向所有用户的行业首创“钱包评分”
 
 ## 利空线索
 
 - 12-30 10:49 · 网络安全 · 一般报道 · AI黑客夜袭50多家支付机构！有企业账户被盗数百万，银行紧急喊拔U盾，监管连夜提示！网络安全股持续活跃...
 - 12-30 10:38 · 网络安全 · 一般报道 · Apache Software Foundation Breached via Public Syncope Demo, Exposing Backups and Credentials
+- 12-30 10:13 · 芯片与制造 · 一般报道 · Jensen Huang Returns to Post One Month Later: NVIDIA Faces Rising GPU Order Cancellations
 - 12-30 09:36 · 云与算力 · 一般报道 · 皮革厂蹭上“算力光模块”，董事长、董秘信披违规被罚
-- 12-30 09:20 · 存储 · 一般报道 · Memory Peak Theory Gains Ground as NAND Prices Set to Fall
