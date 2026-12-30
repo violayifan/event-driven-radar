@@ -5,7 +5,8 @@ from subprocess import CalledProcessError
 import json
 import subprocess
 from html import unescape
-from news_rules import REVISION, grade, direction, normalized, shape, same_projection
+from news_rules import REVISION, grade, direction, normalized
+from event_match import fingerprint, matches
 import re
 from urllib.parse import urlencode, urlsplit
 import xml.etree.ElementTree as ET
@@ -123,6 +124,30 @@ LINK = {
 
 DENIAL_RE=re.compile(DENIAL,re.I)
 
+def parties(a,hits,tone,kind):
+    """Attribute an order to its provider, not to a comparator or buyer."""
+    if tone!=1 or kind not in ('订单','发布','投产','技术进展') or len({POOL[s]['name'] for s in hits})<2:
+        return {}
+    labels={}
+    for s in hits:
+        m=MATCH[s].search(a)
+        if not m:
+            continue
+        before,after=a[:m.start()],a[m.end():]
+        if re.search(r'(追平|比肩|超越|替代|赶上|挑战|匹敌|取代|match(?:es)? |rival |challenge )\s*$',before,re.I) or (
+                re.search(r'(与|和|较)\s*$',before) and re.match('持平|相当|齐平',after)):
+            labels[s]=[-1,'竞争压力']
+        elif re.match(r"^[\s，,]*(?:已|将|日前|近期)?(?:敲定|同意|包租|租用|租下|租|采购|订购|下单|向|agrees? to (?:rent|buy|lease)|orders?\b|buys?\b|leases?\b)",after,re.I):
+            labels[s]=[0,'采购方']
+        elif re.search(r'(?:来自|获|获得|from |to )\s*$',before,re.I) and re.match(r'的?.{0,8}(?:订单|采购)',after):
+            labels[s]=[0,'采购方']
+    remaining={POOL[s]['name'] for s in hits if s not in labels}
+    if labels and len(remaining)==1:
+        for s in hits:
+            labels.setdefault(s,[1,'供应方' if kind=='订单' else '业务主体'])
+        return labels
+    return {}
+
 def classify(x):
     a=x['title']
     hits=sorted(set(x.get('named',[]))|{s for s,regex in MATCH.items() if regex.search(a)})
@@ -136,7 +161,8 @@ def classify(x):
     sev=next((v for v,r in RISK.items() if re.search(r,a,re.I)),0)
     pos=next((k for k,r in POSITIVE.items() if re.search(r,a,re.I)),'')
     tier,weight,origin=grade(x)
-    tone,kind,why,context=direction(a,sev,pos,DENIAL_RE.search(a) or NOISE.search(a))
+    tone,kind,why,context=direction(a,sev,pos,DENIAL_RE.search(a) or NOISE.search(a),bool(x.get('named')))
+    roles=parties(a,hits,tone,kind)
     comment=bool(re.search(CHAT+'|slips|shares? slide|intraday|slumps|stock falls|stocks? drop|rating downgrade',a,re.I))
     if kind in ('价格承压','研究观点'):
         comment=False
@@ -145,9 +171,11 @@ def classify(x):
              and not re.search(r'黑名单移除|移出|解除限制|drops?.{0,38}blacklist|remov.{0,55}blacklist|hit by .{0,20}delay|延期回复|回应|前总裁|副总裁|former CEO|warns of|detects |reports on|protects |criticizes|sues |finds |discovers |发现.{0,12}漏洞|阻止|协助|预警',a,re.I))
     direct=bool(subject and not context) if tone<0 else bool(hits and not comment and not context)
     scope='行业' if kind in ('价格承压','需求承压') or not hits else '公司' if direct else '相关'
-    return dict(x,hits=hits,topics=topics,topic=topic,tone=tone,kind=kind,why=why,scope=scope,
+    if roles:
+        why='订单指向供应方，采购方与竞争对手单独标记' if kind=='订单' else '按业务主体与竞争关系分别判断'
+    return dict(x,hits=hits,topics=topics,topic=topic,tone=tone,kind=kind,why=why,scope=scope,roles=roles,
                 score=sev if tone<0 and direct else 0,direct=direct,comment=comment,
-                hard=bool(tone>0 and (pos in ('订单','投产','景气') or x.get('named'))),
+                hard=bool(tone>0 and not context and (kind in ('订单','投产','景气') or x.get('named'))),
                 tier=tier,weight=weight,origin=origin,rules=REVISION)
 
 RESEARCH={
@@ -168,7 +196,7 @@ def section(a):
         return 'power'
     return 'chips'
 
-def semi_feed(now):
+def semi_feed(now,raw_only=False):
     # Public newsletter metadata only. The legacy WordPress feed is no longer current.
     raw=subprocess.check_output(['curl','-fsSL','--compressed','--proto','=https','--connect-timeout','7',
         '--max-time','25','--max-filesize','8000000','-A','Mozilla/5.0','https://newsletter.semianalysis.com/feed'],
@@ -181,13 +209,13 @@ def semi_feed(now):
         stamp=parsedate_to_datetime(item.findtext('pubDate')).astimezone(UTC)
         if not title or not re.match(r'https://(?:newsletter\.)?semianalysis\.com/',url) or not now-timedelta(days=62)<=stamp<=now:
             continue
-        out.append(classify(dict(topic=section(title),source='SemiAnalysis',host='newsletter.semianalysis.com',
-            title=title,url=url,published=stamp.isoformat(),seen=now.isoformat())))
+        out.append(dict(topic=section(title),source='SemiAnalysis',host='newsletter.semianalysis.com',
+            title=title,url=url,published=stamp.isoformat(),seen=now.isoformat()))
     if not out:
         raise ValueError('No recent public research')
-    return out
+    return out if raw_only else classify_batch(out)
 
-def rss(key,now):
+def rss(key,now,raw_only=False):
     t,lang=key
     us=lang=='US'
     query=RESEARCH[t][int(us)] if t in RESEARCH else THEMES[t][2 if us else 1]
@@ -208,17 +236,20 @@ def rss(key,now):
             continue
         if t not in RESEARCH and not re.search(THEMES[t][3],a,re.I) and not any(MATCH[s].search(a) for s in POOL if POOL[s]['topic']==t):
             continue
-        keep.append(classify(dict(title=a,source=src,host=host,url=url,topic=section(a) if t in RESEARCH else t,published=when.isoformat(),seen=now.isoformat())))
+        keep.append(dict(title=a,source=src,host=host,url=url,topic=section(a) if t in RESEARCH else t,published=when.isoformat(),seen=now.isoformat()))
+    return keep if raw_only else shortlist(classify_batch(keep))
+
+def shortlist(rows):
     seen=set()
     result=[]
-    for x in sorted(keep,key=lambda a:(a['weight']>=.95,bool(a['hits']),bool(a['tone']),a['published']),reverse=True):
-        k=x['origin'],x['tone'],x['kind'] if t in RESEARCH else ''
+    for x in sorted(rows,key=lambda a:(a['weight'],bool(a['hits']),bool(a['tone']),a['published']),reverse=True):
+        k=x['origin'],x['tone'],x['kind'],tuple(x['hits'])
         if k not in seen:
             result.append(x)
             seen.add(k)
     return result[:14]
 
-def notices(now):
+def notices(now,raw_only=False):
     cn={s[2:]:s for s in POOL if market(s)=='cn'}
     args=dict(sr=-1,page_size=100,page_index=1,ann_type='A',stock_list=','.join(cn),client_source='web',
               begin_time=(now-timedelta(days=3)).date(),end_time=now.astimezone(SG).date()+timedelta(days=1))
@@ -231,62 +262,70 @@ def notices(now):
         stamp=datetime.fromisoformat(dt[:19]).replace(tzinfo=SG).astimezone(UTC)
         if stamp<=now:
             url='https://data.eastmoney.com/notices/detail/'+syms[0][2:]+'/'+x['art_code']+'.html'
-            results.append(classify(dict(topic=POOL[syms[0]]['topic'],title=x['title'][:210],named=syms,source='公司公告 · 东方财富',
-                                        published=stamp.isoformat(),seen=now.isoformat(),url=url)))
-    return results
+            results.append(dict(topic=POOL[syms[0]]['topic'],title=x['title'][:210],named=syms,source='公司公告 · 东方财富',
+                                        published=stamp.isoformat(),seen=now.isoformat(),url=url))
+    return results if raw_only else classify_batch(results)
+
+def classify_batch(rows):
+    # Weight is known before interpreting the headline. Within a tier, read newest first.
+    by_priority=sorted(rows,key=lambda x:(grade(x)[1],x['published']),reverse=True)
+    return [dict(r) if r.get('rules')==REVISION else classify(r) for r in by_priority]
 
 def merge(prior,fresh,now):
     buckets={}
     result=[]
     known=set()
-    for old in sorted(prior+fresh,key=lambda x:x['seen']):
-        published=datetime.fromisoformat(old['published'])
-        if not now-timedelta(days=62)<=published<=now:
-            continue
-        r=dict(old) if old.get('rules')==REVISION else classify(old)
+    rows=classify_batch(x for x in prior+fresh if now-timedelta(days=62)<=datetime.fromisoformat(x['published'])<=now)
+    # First observation owns the event/trade ID. Later research can improve its weight, never its age.
+    for r in sorted(rows,key=lambda x:x['seen']):
         if 'copies' in r:
             r['copies']=list(r['copies'])
-        key=normalized(r['title'])
-        if not key or (r['source'],key,r['published']) in known:
+        f=fingerprint(r)
+        unique=r['source'],f['key'],r['published'],f['numbers']
+        if not f['key'] or unique in known:
             continue
-        known.add((r['source'],key,r['published']))
-        sig=r['topic'],r['tone'],tuple(r['hits'])
-        grams={key[i:i+3] for i in range(len(key)-2)}
-        fingerprint=shape(r)
-        group=buckets.setdefault(sig,[])
-        for when,k,g,f,event in reversed(group):
-            if abs((published-when).total_seconds())>259200:
+        known.add(unique)
+        group=buckets.setdefault(tuple(r['hits']) or (r['topic'],),[])
+        for shape0,event in reversed(group):
+            if not matches(event,shape0,r,f):
                 continue
-            exact=key==k and f==fingerprint
-            similar=(len(grams)>7 and f==fingerprint and event['kind']==r['kind']
-                     and len(grams&g)>=.72*len(grams|g))
-            if not (exact or similar or same_projection(event,r)):
-                continue
-            # Keep the original URL and first seen as the frozen trade identity.
-            sources={v['source'] for v in [event]+event.get('copies',[])}
+            # Same publisher, different headline: preserve each distinct URL or visible rewrite.
+            existing={(v['source'],normalized(v['title'])) for v in [event]+event.get('copies',[])}
             for item in [r]+r.get('copies',[]):
-                if item['source'] not in sources:
+                identity=item['source'],normalized(item['title'])
+                if identity not in existing:
                     event.setdefault('copies',[]).append({k:item[k] for k in (
                         'source','title','url','published','seen','tier','weight','origin')})
-                    sources.add(item['source'])
+                    existing.add(identity)
             break
         else:
             result.append(r)
-            group.append((published,key,grams,fingerprint,r))
+            group.append((f,r))
     return sorted(result,key=lambda x:x['published'],reverse=True)
 
 def collect_news(now,old):
     keys=[(t,l) for t in THEMES for l in ('CN','US')]
-    feeds=batch(lambda k:rss(k,now),keys)
+    feeds=batch(lambda k:rss(k,now,True),keys)
     if len(feeds)<8 or not any(feeds.values()):
         raise ValueError('Insufficient RSS coverage')
-    filings=batch(notices,[now])
-    reports=batch(lambda k:rss(k,now),[(t,l) for t in RESEARCH for l in ('CN','US')])
+    filings=batch(lambda t:notices(t,True),[now])
+    reports=batch(lambda k:rss(k,now,True),[(t,l) for t in RESEARCH for l in ('CN','US')])
     cached=next((r for r in old if r.get('semiChecked')),None)
     checked=cached and datetime.fromisoformat(cached['semiChecked'])
     reload=not checked or now-checked>=timedelta(hours=1)
-    letters=batch(semi_feed,[now]).get(now,[]) if reload else []
-    rows=merge(old,[n for feed in (feeds,reports) for group in feed.values() for n in group]+filings.get(now,[])+letters,now)
+    letters=batch(lambda t:semi_feed(t,True),[now]).get(now,[]) if reload else []
+    # Grade the complete batch before interpreting any title, including official filings.
+    incoming=[dict(n,channel=k) for k,group in {**feeds,**reports}.items() for n in group]
+    fresh,channels=[],{}
+    for item in classify_batch(incoming+filings.get(now,[])+letters):
+        channel=item.pop('channel',None)
+        if channel:
+            channels.setdefault(channel,[]).append(item)
+        else:
+            fresh.append(item)
+    for group in channels.values():
+        fresh.extend(shortlist(group))
+    rows=merge(old,fresh,now)
     if not rows:
         raise ValueError('Empty news')
     if letters:

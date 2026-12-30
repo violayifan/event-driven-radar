@@ -59,7 +59,7 @@ def context(world,m,d,at,news,books):
             if day and data[t][day]['valid']:
                 y=data[t][day]
                 other.append((y['trend']+y['mid'])/2)
-        batch=[a for a in rows if a['age']<=30 and t in a['topics'] and not a['comment']]
+        batch=[a for a in rows if a['age']<=30 and t in a['topics'] and not a.get('roles') and not a['comment']]
         firm=support(a for a in batch if a['tone']>0)>=1.5
         failed=firm and q['r'][21]<0 and q['above']<.4 and q['c']<q['ma63']
         outlook=[a for a in batch if a['age']<=7 and a['kind'] in ('价格承压','需求承压')]

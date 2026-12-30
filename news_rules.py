@@ -4,7 +4,7 @@ import re
 import unicodedata
 from urllib.parse import urlsplit
 
-REVISION=2
+REVISION=3
 # First-party domains, then aliases for attributed research in other publications.
 FIRMS={
     'SemiAnalysis':('semianalysis.com',r'(?<![a-z])Semi[ -]?Analysis(?![a-z])'),
@@ -75,16 +75,72 @@ VIEW_UP=re.compile(r'上调(?:目标价|评级)|调升评级|上调盈利预测|
 REVERSAL=re.compile(r'否认|并未|尚未|未获|不实|假消息|暂未|不会|没有|未受影响|辟谣|无意|澄清|did not|does not|will not|denies|not expected|no signs of|rules out|unaffected|no (?:deal|order|contract|breach)',re.I)
 RELATIVE=re.compile(r'更具韧性|更能应对|较.{1,15}更抗跌|better (?:positioned|than)|more resilient|weather.{0,18}better|better able',re.I)
 
-def direction(a,sev,pos,noise):
+
+# Factual tests precede positive words such as "approval", "order" and "deployment".
+ROUTINE=re.compile(r'会议决议|董事会决议|监事会决议|会议通知|召开.{0,16}股东|制度|章程|核查意见|独立财务顾问|法律意见书|作废.{0,20}限制性股票|暂时闲置募集|募集资金.{0,10}置换|证券变动月报|股东会资料|committee meeting|notice of meeting',re.I)
+HALT=re.compile(r'(?:judge|court|regulator).{0,40}(?:blocks?|freezes?|halts?|suspends?|bars? |rejects?)|(?:冻结|暂停|叫停|禁止|撤销|驳回|否决|暂缓).{0,16}(?:交易|审批|牌照|授权|许可|上市|发行|交付|投产|项目)|(?:暂停|暂缓|取消|推迟|停止).{0,12}(?:发布|订单|部署|并网)|(?:trading|perps?|perpetuals?|approvals?|projects?|orders?|launch)\s+(?:is |are )?(?:halted|blocked|frozen|suspended|cancelled|canceled|delayed)|(?:halts?|freezes?|blocks?|suspends?|cancels?)\s+(?:(?:planned|stock|perpetuals?|its|new|regulatory|single-stock)\s+){0,3}(?:approvals?|authorization|trading|derivatives|ipo|orders?|deployments?|launch|perp)',re.I)
+ORDERED=re.compile(r'(?:签下|敲定|斩获|拿下|达成|赢得|锁定|同意|获(?:得)?).{0,16}(?:大单|订单|合同|供货协议|采购协议|购电协议|租用)|(?:已租|包租|签约租用|已订购).{0,22}(?:算力|产能|机柜|芯片|GPU|TPU|服务器)|(?:wins?|secures?|signs?|inks?|lands?)\s+(?:\S+\s+){0,6}(?:contract|order|supply agreement|power purchase agreement|deal)\b|agrees? to (?:rent|buy|lease|purchase)',re.I)
+MILESTONE=re.compile(r'量产下线|批量出货|验收通过|通过.{0,10}验收|投入运营|正式商用|商业化落地|正式投运|成功并网|成功投运|交付完成|完成交付|完成.{0,15}(?:流片|试产|验证|芯片设计|加速器设计)|量子.{0,14}(?:纠错突破|保真度提升)|(?:system|computer|reactor|plant).{0,22}(?:passes (?:customer )?acceptance|accepted|goes live|starts? operations)|(?:begins?|starts?) (?:commercial |nuclear )?power generation|(?:accepts?|accepted) (?:its |the )?(?:\d+[ -]qubit|first commercial)|enters? production|begins? mass production|first grid connection',re.I)
+UPGRADE=re.compile(r'上调(?:全年|季度|明年)?(?:营收|业绩|销售|盈利|利润|出货|收入)(?:预测|指引|目标|预期)|(?:营收|收入|净利|订单|新增用户|订阅|出货量|渗透率|装机量).{0,8}(?:同比|环比).{0,5}(?:增长|上升|增幅|大增)|(?:raises?|lifts?|boosts?) (?:its |full.year )?(?:sales|revenue|profit|earnings|shipment) (?:guidance|outlook|forecast)|(?:sales|revenue|earnings|backlog|orders) (?:jump|grow|surge|double|beat|rise)\w*',re.I)
+WEAK=re.compile(r'下调.{0,12}(?:指引|盈利|预期|出货|预测|目标价)|(?:出货量|订单|收入|利润|营收|需求|算力开支).{0,7}(?:同比|环比)?.{0,3}(?:收缩|骤降|疲弱|下跌|下滑|下调|不及预期|减少|削减)|销量遇冷|业绩变脸|亏损超预期|(?:orders?|sales|earnings|demand|revenue|backlog) (?:weaken|shrink|miss|decline|drop|plunge|slip|slide)\w*|cuts? .{0,16}(?:forecast|revenue guidance|sales outlook)',re.I)
+INCIDENT=re.compile(r'被盗|遭窃|窃取|stole (?:the )?code|遭(?:到|受)?黑客|数据(?:外泄|泄漏|泄露)|模型代码.{0,6}失窃|遭入侵|遭遇攻击|遭勒索|(?:data|code|records?|passwords?|funds?|credentials?)\s+(?:was |were |is |are |has been )?(?:stolen|leaked|exposed)|(?:confirms?|suffers?|hit by).{0,18}(?:breach|attack|hack|ransomware)',re.I)
+FORECAST=re.compile(r'预计|预期|预测|预判|forecast|projects?|expects?|sees|predicts?',re.I)
+
+def business_direction(a,filing):
+    if filing and ROUTINE.search(a) and not re.search('立案|处罚|减持|终止|违约|业绩预告|重大合同|中标',a):
+        return 0,'例行公告','治理、会议或程序性披露，未确认业绩影响',True
+    if re.search(r'暂无获批|尚无获批|未有获批|等待批准|仍待审批|申请.{0,6}许可|未签署|尚无订单|pending approval|seeks? approval|awaits? approval|appl(?:y|ies|ied) for|no approvals?',a,re.I):
+        return 0,'待核','申请或谈判尚无正式结果',True
+    if re.search(r'(?:取消|解除|撤销|lift\w*|end\w*)\s*.{0,8}(?:禁令|限制|停产|冻结|ban\b|suspension|halt\b)|(?:恢复|重启).{0,6}(?:供应|生产|交易|交付|并网)',a,re.I):
+        return 1,'恢复','限制解除或经营恢复',True
+    if (re.search(r'或将|拟于|计划|拟发布|拟签|拟采购|可能|讨论|考虑|considering|plans? to |may |could |in talks|set for',a,re.I)
+            and not re.search('已敲定|已签约|已同意|已租|已中标|已获|已投产',a)
+            and not INCIDENT.search(a) and not HALT.search(a)
+            and re.search(r'签署|采购|交付|订单|投产|量产|并网|部署|合作|推出|deploy|mass production|partnership|orders?\b|launch',a,re.I)):
+        return 0,'待核','计划或意向尚未兑现',True
+    if re.search(r'申请遭拒|许可被驳回|(?:rejects?|cancels?|canceled|cancelled|scraps?|suspends?|halts?|freezes?)\s+(?:[\w-]+ ){0,5}(?:plan|application|license|orders?|projects?|deliveries|deployment|launch|production|sale|contracts?|approval|trading)\b',a,re.I) or HALT.search(a):
+        return -1,'监管或执行受阻','审批、交易或项目被暂停或否决',False
+    if INCIDENT.search(a) and not re.search('阻止|防范|防止|演练|演习|模拟|未被|protects?|prevents?|simulation',a,re.I):
+        return -1,'安全事件','发生入侵、数据泄露或资产损失',False
+    if re.search(r'交付.{0,5}(?:受阻|困难|难题|成.{0,4}坎)|虽.{0,10}但|承压.{0,15}(?:抵消|支撑)|(?:增收不增利|亏损.{0,6}同步|喜忧参半)|(?:beats?|grows?).{0,16}but.{0,18}(?:cuts?|miss\w*)',a,re.I):
+        return 0,'分化','有利与不利因素并存，暂不合并判断',True
+    if WEAK.search(a):
+        return -1,'经营承压','业绩、订单或需求转弱',False
+    if re.search(r'(?:订单|投产|项目|量产|芯片|并网|交付).{0,12}(?:取消|推迟|延迟|停止|受阻|延期|中断)|订单.{0,5}锐减',a):
+        return -1,'风险','项目进度或订单受损',False
+    if re.search(r'拟涨价|酝酿涨价|拟提价|酝酿提价|拟议涨价',a):
+        return 0,'待核','定价意向尚待确认',True
+    if re.search(r'行业指南|发布.{0,12}(?:指南|征求意见|研究报告|白皮书)|开源大模型.{0,8}(?:边界|探讨|技术演进)|\b(?:hosts?|conference|seminar|webinar|awards?|prize)\b',a,re.I):
+        return 0,'跟踪','行业讨论或公开资料，缺少可归因的业务变化',True
+    if ORDERED.search(a):
+        return 1,'订单','已有签约、采购或租用线索',False
+    if MILESTONE.search(a):
+        return 1,'投产','交付、验收或技术里程碑',False
+    if UPGRADE.search(a):
+        return 1,'景气','收入、订单或经营指引改善',False
+    if (FORECAST.search(a) or attribution(a)) and re.search(r'支出.{0,12}(?:扩大|增长|上升)|预算.{0,10}(?:增加|扩张)|需求.{0,8}(?:走强|增长|上升)|(?:demand|spending|budgets?).{0,12}(?:rise|grow|increase|expand|surge)',a,re.I):
+        return 1,'需求改善','行业需求或预算预期改善',True
+    if re.search(r'推理成本.{0,8}(?:下降|降低|减少)|(?:训练|推理)提速|(?:性能|良率|推理效率|算力利用率).{0,6}提升\d+|reduces? inference costs?|improves? yields?',a,re.I):
+        return 1,'技术进展','成本、性能或良率改善线索',True
+
+def stock_tone(r,s):
+    roles=r.get('roles')
+    if roles:
+        return roles.get(s,[0])[0]
+    return r['tone']
+
+def direction(a,sev,pos,noise,filing=False):
     """Return direction, label, explanation and whether this is only contextual."""
-    if re.search('科技早报|新闻速览|早间速递|今日要闻|市场综述|早报速递',a) and re.search('[；;]',a):
+    if re.search('早报|新闻速览|早间速递|今日要闻|市场综述|早报速递',a) and re.search('[；;/]',a):
         return 0,'待核','多条消息混排，需分别核对事件主体',True
     if REVERSAL.search(a):
         return 0,'待核','否认、未落实或存在反向表述',True
-    if re.search(r'传闻|消息人士|据传|rumou?r|could feature|eyes? .{0,24}partnership|in talks|considering |plans? to |拟签署|\?|？',a,re.I):
+    if re.search(r'传闻|据传|市传|rumou?r|could feature|eyes? .{0,24}partnership|in talks|considering |拟签署',a,re.I):
         return 0,'待核','传闻或疑问需核对',True
     if re.search(r'移出黑名单|解除限制|(?:drops?|remov\w*|takes).{0,68}blacklist|comes off a .{0,25}blacklist',a,re.I):
         return 0,'分化','限制名单调整需核对实际受益主体',True
+    if ('?' in a or '？' in a or '消息人士' in a) and not (INCIDENT.search(a) or MILESTONE.search(a) or HALT.search(a) or ORDERED.search(a)):
+        return 0,'待核','传闻或疑问需核对',True
     if re.search(r'调降.{0,20}(?:开支|投资|支出)|(?:开支|资本支出|部署|需求).{0,8}(?:削减|大降|下修|下调)|(?:cut|reduce|trim)\w*.{0,20}(?:capex|spending outlook)|consumer demand weakens|weaker demand',a,re.I):
         return -1,'需求承压','投资、部署或需求预期下降',True
     if (re.search(r'存储(?:芯片|概念)?股.{0,9}(?:下挫|下跌|大跌)|存储芯片.{0,8}直线下挫|存储股集体|美股全线收跌',a)
@@ -104,6 +160,9 @@ def direction(a,sev,pos,noise):
         return -1,'价格承压','涨价动能减弱或价格存在下行风险',True
     if re.search(r'算法优化.{0,12}通缩|通缩冲击|软件优化.{0,10}通缩效应冲击|AI deflation',a,re.I):
         return -1,'需求承压','成本下降可能压低算力支出，需观察用量增长',True
+    decision=business_direction(a,filing)
+    if decision and (decision[0]<=0 or not sev or decision[1]=='恢复'):
+        return decision
     if sev:
         return -1,'风险','经营、监管或安全风险',False
     if re.search(r'订单(?:量|金额)?(?:下滑|下降|大减|减少|缩水|流失)|丢单|未能中标|流标|减持|预亏|亏损扩大|业绩不及预期|盈利下滑|利润下滑|earnings miss|misses? (?:estimates|expectations)|ransomware attack|orders? (?:fall|decline|drop|slump)',a,re.I):
@@ -120,6 +179,8 @@ def direction(a,sev,pos,noise):
         return 0,'跟踪','行情描述或评论，未确认新催化',True
     if CYCLE_UP.search(a):
         return 1,'景气','产品价格改善线索',True
+    if pos=='订单' and not re.search(r'中标|签约|签署|签订|新增订单|取得订单|orders? (?:jump|grow)|(?:new|awarded|signed) contract',a,re.I):
+        return 0,'跟踪','仅提及订单或合作，未见明确新增交易',True
     if pos:
         return 1,pos,{'订单':'订单或合作线索','投产':'量产或交付进展','景气':'经营改善或审批进展','发布':'产品或技术发布'}[pos],False
     return 0,'跟踪','标题不足以确定方向',True

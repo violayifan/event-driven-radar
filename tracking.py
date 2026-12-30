@@ -5,7 +5,7 @@ from statistics import median
 import json
 
 from signals import mean
-from news_rules import eligible, origin, preferred, support
+from news_rules import eligible, origin, preferred, support, stock_tone
 from wire import MARKETS, THEMES, POOL, SG, clock, market
 
 def movement(row,day,base):
@@ -111,6 +111,8 @@ def clusters(rows):
         if datetime.fromisoformat(x['published'])<cut:
             continue
         for s in x['hits']:
+            if stock_tone(x,s)!=x['tone']:
+                continue
             g=groups.setdefault((s,x['tone']),dict(last=None,rows=[]))
             if g['last'] and seen<g['last']+timedelta(days=5):
                 continue

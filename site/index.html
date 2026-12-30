@@ -19,6 +19,8 @@
 #watchlist{min-height:calc(100vh - 5rem)}
 .grade,.via{font-size:12px;line-height:1.6;color:#526986}.grade{padding:2px 7px;background:#eef2f6;font-weight:600;border-radius:5px}.grade.primary{color:#164da8;background:#e5efff}.evidence{margin-top:7px}.reason{font-size:13px;margin-top:8px;color:#4c617d}.reason b{font-weight:600;color:#314b70}.copies{color:var(--blue);font-size:13px;margin-top:8px}.copies>div{margin:8px 0;padding-left:10px;border-left:2px solid #cee0f7}.copies a{font-size:13px;margin-top:2px}.news-note{font-size:12px;color:var(--muted);margin:-3px 0 15px}.news-note a{white-space:nowrap}#watchlist td,#watchlist th{padding-inline:7px}
 @media(max-width:650px){.filters select{flex-basis:45%;width:46%}.news-note{margin-top:0}.copies summary{padding:4px 0}.filters input{width:68%}}
+.contextChoices{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 10px}.contextChoices button{color:var(--muted);background:#f0f4fa;font-size:13px;padding:8px 13px}.contextChoices button.on{background:var(--blue);color:white}.contextChoices+.mini{margin-bottom:6px}
+@media(max-width:650px){.contextChoices button{flex:1 1 45%;white-space:nowrap}}
 </style>
 </head><body>
 <header><div class="wrap">
@@ -51,7 +53,7 @@ function state(){
  const valid=(k,x,f)=>Object.prototype.hasOwnProperty.call(x,s.get(k))?s.get(k):f;
  return {page:['today','portfolio','ledger','news','heat','events'].includes(p)?p:'today',mode:valid('mode',B,'joint'),market:valid('market',M,'all'),
  day:s.get('day')||'',group:s.get('group')||'',kind:s.get('kind')||'',story:s.get('story')||'',sort:valid('sort',{newsNet:1,quality:1,short:1,heat:1,strength:1,relative:1,r5:1,gap:1},''),
- source:valid('source',sourceTypes,''),rank:s.get('rank')==='weight'?'weight':'',
+ source:valid('source',sourceTypes,''),rank:['weight','time'].includes(s.get('rank'))?s.get('rank'):'',bucket:s.get('bucket')||'',
  topic:valid('topic',D.topics,''),stock:valid('stock',D.stocks,''),q:(s.get('q')||'').slice(0,90)};
 }
 function set(p,replace=false){
@@ -167,26 +169,50 @@ function qualityFilter(r,k){
  return r.tier===k;
 }
 const sourceTypes={'':'全部来源',semi:'SemiAnalysis',research:'机构研究与引述','机构原文':'机构原文','机构引述':'机构引述','公司公告':'公司公告','财经媒体':'财经媒体','一般报道':'一般报道','转载平台':'转载平台',merged:'已合并报道'};
-function newsBlock(rs,i,compact=false){
- let cl=i===1?'up':i===-1?'down':'muted', label=i===1?'利多线索':i===-1?'利空线索':'待确认';
- return '<section data-feed="'+i+'" class="'+(compact?'':'panel feed '+(i===1?'positive':i===-1?'negative':''))+'"><div class="headlink"><h3 class="'+cl+'"><span class="bullet"></span>'+label+'</h3>'+(compact?'':'<span class="count">'+rs.length+' 条</span>')+'</div>'+
+function roleLabel(x,s){
+ const role=x.roles&&x.roles[s];
+ return role?' · '+esc(role[1]):'';
+}
+function stockView(x,s){
+ const role=x.roles&&x.roles[s.stock];
+ if(!role)return x;
+ return {...x,tone:role[0],kind:role[0]===0?'分化':role[1],
+     why:role[0]<0?'竞争对手取得业务进展，尚无该公司丢单证据':role[0]===0?'采购或租用算力，盈利影响尚不明确':'供应方获得订单线索'};
+}
+function newsBlock(rs,i,compact=false,head='',count=rs.length){
+ let cl=i===1?'up':i===-1?'down':'muted', label=i===1?'利多线索':i===-1?'利空线索':'中性与待核实';
+ return '<section data-feed="'+i+'" class="'+(compact?'':'panel feed '+(i===1?'positive':i===-1?'negative':''))+'"><div class="headlink"><h3 class="'+cl+'"><span class="bullet"></span>'+label+'</h3>'+(compact?'':'<span class="count">'+count+' 条</span>')+'</div>'+head+
  (rs.length?rs.slice(0,limit).map(x=>{
   let tags=x.topics.map(t=>'<button class="tag" data-industry="'+esc(t)+'">'+esc(D.topics[t])+'</button>').join('')+
-    x.hits.map(s=>'<button class="tag" data-tag="'+esc(s)+'">'+esc(D.stocks[s].name)+' · '+esc(s.slice(2).split('.')[0])+'</button>').join('');
+    x.hits.map(s=>'<button class="tag" data-tag="'+esc(s)+'">'+esc(D.stocks[s].name)+' · '+esc(s.slice(2).split('.')[0])+roleLabel(x,s)+'</button>').join('');
   return '<article><div class="line"><small>'+esc(x.source)+'</small><small title="首次收录 '+sg(x.seen)+'">'+sg(x.published).slice(5)+'</small></div>'+
     (link(x.url)?'<a href="'+link(x.url)+'" target="_blank" rel="noopener noreferrer">'+esc(x.title)+' ↗</a>':'<b>'+esc(x.title)+'</b>')+'<div class="tags">'+tags+(!x.hits.length?'<small>未点名个股</small>':'')+'</div>'+attribution(x,compact)+'</article>';
  }).join(''):'<div class="quiet">暂无匹配消息</div>')+
  (rs.length>limit?'<button class="link" data-more="1">再显示 12 条</button>':'')+'</section>';
 }
+function otherNews(rows,s){
+ const groups={pending:'待核实',mixed:'影响分化',filing:'例行公告',tracking:'中性资讯'};
+ const group=x=>({'待核':'pending','分化':'mixed','例行公告':'filing'})[x.kind]||'tracking';
+ const counts=Object.keys(groups).map(k=>[k,rows.filter(x=>group(x)===k).length]).filter(p=>p[1]);
+ const picked=counts.some(p=>p[0]===s.bucket)?s.bucket:(counts.length?counts[0][0]:'');
+ const tabs=counts.map(([k,n])=>btn('bucket',k,groups[k]+' '+n,k===picked)).join('');
+ const help='<div class="contextChoices">'+tabs+'</div><p class="mini muted">已处理 '+rows.length+' 条。待核实包括传闻、疑问和未落地计划。中性资讯缺少明确的业绩或供需方向。</p>';
+ const filtered=rows.filter(x=>group(x)===picked);
+ if(!s.rank)filtered.sort(byWeight);
+ return newsBlock(filtered,0,false,help,rows.length);
+}
+const byWeight=(a,b)=>b.weight-a.weight||b.published.localeCompare(a.published);
 function news(s){
  let filtered=D.news.filter(r=>qualityFilter(r,s.source)&&(!s.topic||r.topics.includes(s.topic))&&(!s.stock||r.hits.includes(s.stock))&&(s.market==='all'||r.hits.some(k=>D.stocks[k].m===s.market))&&(!s.q||[r.title,r.source,r.origin,...flatten(r.also||[],v=>[v.title,v.source]),...flatten(r.hits,k=>[k,D.stocks[k].name])].join(' ').toLowerCase().includes(s.q.toLowerCase())));
- if(s.rank==='weight')filtered.sort((a,b)=>b.weight-a.weight||b.published.localeCompare(a.published));
+ if(s.stock)filtered=filtered.map(x=>stockView(x,s));
+ if(s.rank==='weight')filtered.sort(byWeight);
+ if(s.rank==='time')filtered.sort((a,b)=>b.published.localeCompare(a.published)||b.weight-a.weight);
  const options=(map,k)=>Object.entries(map).map(([a,b])=>'<option value="'+esc(a)+'" '+(a===s[k]?'selected':'')+'>'+esc(b)+'</option>').join('');
  const names=pairs(Object.entries(D.stocks).filter(([k,v])=>s.market==='all'||v.m===s.market).map(([k,v])=>[k,v.name+' · '+k.slice(2).split('.')[0]]));
  return '<div class="heading"><div><h1>新闻雷达</h1><span class="muted">匹配 '+filtered.length+' 条事件 · 来源权重不代表盈利概率</span></div>'+pill(M,'market',s.market)+'</div>'+
- '<div class="filters"><select id="topic" aria-label="行业">'+options({'':'全部行业',...D.topics},'topic')+'</select><select id="stock" aria-label="关联个股">'+options({'':'全部个股',...names},'stock')+'</select><select id="source" aria-label="消息来源">'+options(sourceTypes,'source')+'</select><select id="rank" aria-label="新闻排序">'+options({'':'时间优先',weight:'高权重优先'},'rank')+'</select><input type="search" id="query" placeholder="搜索标题、来源或代码" aria-label="搜索消息" maxlength="90" value="'+esc(s.q)+'"><button data-clear="1">重置</button></div>'+
- '<div class="news-note">同一事件的转载折叠计一次。标题方向仅作线索。<a target="_blank" rel="noopener noreferrer" href="https://newsletter.semianalysis.com/">SemiAnalysis ↗</a> '+(D.health.semiChecked?(D.health.semiOk?'最近读取 ':'保留旧记录 ')+sg(D.health.semiChecked):'官方订阅暂不可用')+'</div>'+
- '<div class="jump">'+[[1,"利多"],[-1,"利空"],[0,"待确认"]].map(([i,n])=>btn('jump',i,n+' '+filtered.filter(r=>r.tone===i).length)).join('')+'</div><div class="twocol">'+[1,-1].map(i=>newsBlock(filtered.filter(x=>x.tone===i),i)).join('')+'</div>'+newsBlock(filtered.filter(x=>!x.tone),0);
+ '<div class="filters"><select id="topic" aria-label="行业">'+options({'':'全部行业',...D.topics},'topic')+'</select><select id="stock" aria-label="关联个股">'+options({'':'全部个股',...names},'stock')+'</select><select id="source" aria-label="消息来源">'+options(sourceTypes,'source')+'</select><select id="rank" aria-label="新闻排序">'+options({'':'综合排序 · 时效与权重',time:'时间优先',weight:'高权重优先'},'rank')+'</select><input type="search" id="query" placeholder="搜索标题、来源或代码" aria-label="搜索消息" maxlength="90" value="'+esc(s.q)+'"><button data-clear="1">重置</button></div>'+
+ '<div class="news-note">综合排序按来源权重和首发时间计算，时效每 6 小时减半。转载只计一次。<a target="_blank" rel="noopener noreferrer" href="https://newsletter.semianalysis.com/">SemiAnalysis ↗</a> '+(D.health.semiChecked?(D.health.semiOk?'最近读取 ':'保留旧记录 ')+sg(D.health.semiChecked):'官方订阅暂不可用')+'</div>'+
+ '<div class="jump">'+[[1,"利多"],[-1,"利空"],[0,"其他"]].map(([i,n])=>btn('jump',i,n+' '+filtered.filter(r=>r.tone===i).length)).join('')+'</div><div class="twocol">'+[1,-1].map(i=>newsBlock(filtered.filter(x=>x.tone===i),i)).join('')+'</div>'+otherNews(filtered.filter(x=>!x.tone),s);
 }
 
 function topicSelect(s){
@@ -305,18 +331,19 @@ document.addEventListener('click',e=>{
  limit=12;
  if(a.tag)set({page:'news',stock:a.tag,market:'all',topic:'',q:'',source:''});
  if(a.industry)set({page:'news',stock:'',market:'all',topic:a.industry,q:'',source:''});
- if(a.page)set({page:a.page,topic:'',stock:'',q:'',source:'',rank:''});
+ if(a.page)set({page:a.page,topic:'',stock:'',q:'',source:'',rank:'',bucket:''});
  if(a.group)set({group:a.group});
  if(a.story)set({story:a.story});
+ if(a.bucket)set({bucket:a.bucket});
  if(a.kind)set({kind:a.kind});
  if(a.latest)set({day:''});
  if(a.mode)set({mode:a.mode,sort:'' });
  if(a.market)set({market:a.market,stock:''});
- if(a.clear)set({stock:'',topic:'',market:'all',q:'',source:'',rank:''});
+ if(a.clear)set({stock:'',topic:'',market:'all',q:'',source:'',rank:'',bucket:''});
 });
 document.addEventListener('change',e=>{if(['topic','stock','day','sort','source','rank'].includes(e.target.id)){limit=12;set({[e.target.id]:e.target.value})}});
 document.addEventListener('input',e=>{if(e.target.id==='query'){limit=12;set({q:e.target.value},true)}});
-const fallback=$('app').innerHTML, cacheKey='radar/brief/2';
+const fallback=$('app').innerHTML, cacheKey='radar/brief/3';
 const validSnapshot=v=>v&&v.markets&&v.health&&v.news&&Number.isFinite(Date.parse(v.asof))&&['us','cn','hk'].every(m=>v.markets[m]&&v.markets[m].today&&v.markets[m].books);
 function cached(){
  let list=[];
