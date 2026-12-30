@@ -48,5 +48,5 @@
 
 - 12-31 00:00 · 云与算力 · 公司公告 · 中际旭创:关于特定股东及其一致行动人部分股票进行质押交易、解除质押及延期购回的公告
 - 12-31 00:00 · 医疗与 AI 医疗 · 公司公告 · 联影医疗:联影医疗关于调整部分募投项目内部投资结构及延期的公告
+- 12-31 02:23 · 网络安全 · 一般报道 · Commvault climbs 6% amid cybersecurity stocks’ advance after Google AI-code breach (CVLT)
 - 12-31 00:51 · 存储 · 机构引述 · TrendForce Sees NAND Prices Falling 3% to 8% and a 2027 Oversupply. Sandisk Feels It Before Micron’s AI Memory Does
-- 12-31 00:36 · 加密资产 · 一般报道 · Coinbase Confirms Christmas Day Hack Cost It $87.5 Million, Blames It on Solana Bug
