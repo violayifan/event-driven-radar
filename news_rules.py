@@ -4,7 +4,7 @@ import re
 import unicodedata
 from urllib.parse import urlsplit
 
-REVISION=3
+REVISION=4
 # First-party domains, then aliases for attributed research in other publications.
 FIRMS={
     'SemiAnalysis':('semianalysis.com',r'(?<![a-z])Semi[ -]?Analysis(?![a-z])'),

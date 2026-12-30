@@ -72,6 +72,21 @@ def advance(state,raw,news,now,registry=None):
                     schedule(info['books'][k],info['references'][k],k,m,now,active,groups,month,macro,goals)
             info.update(date=d,asof=now.isoformat(),quotes=len(local),eligible=len(active),
                         missing=sorted(s for s in POOL if market(s)==m and s not in local))
+        # If the universe expands between closes, warm new names without replaying
+        # the close, rewriting held positions or placing orders against stale prices.
+        if not days:
+            previous={x['s']:x for x in info['today']['stocks']}
+            added=[s for s,p in POOL.items() if p['m']==m and s not in previous]
+            if added:
+                histories={k:v[:-1] for k,v in info['histories'].items()}
+                active=screen(m,ds,px,news,datetime.fromisoformat(info['asof']),histories)
+                for k in added:
+                    info['histories'][k]=histories.get(k,[])
+                daily=watchlist(m,active,px,ds)
+                daily['stocks']=[previous.get(x['s'],x) for x in daily['stocks']]
+                missing=[s for s in POOL if market(s)==m and ds[-1] not in px.get(s,{})]
+                info.update(today=daily,quotes=len(previous)+len(added)-len(missing),
+                            eligible=len(active),missing=missing)
     state['tracking']=archive(px,dates,now)
     state['reactions']=reactions(px,dates,news)
     if registry is not None:
@@ -88,6 +103,9 @@ def news_cards(rows):
         item.update({k:best[k] for k in ('source','url','title','tier','weight','origin')})
         item['published']=min(v['published'] for v in [r]+r.get('copies',[]))
         item['roles']=r.get('roles',{})
+        item['impactLevel']=int(r.get('score',0))
+        item['keyFact']=bool(r.get('hard') or r.get('direct'))
+        item['commentary']=bool(r.get('comment'))
         item['historical']=not eligible(r)
         item['also']=[{k:v[k] for k in ('title','source','url','published')} for v in [r]+r.get('copies',[]) if v is not best]
         result.append(item)
@@ -196,7 +214,8 @@ def publish():
     probe=batch(lambda s:quote(s,at),due)
     if len(probe)!=len(due) or any(not v[1] for v in probe.values()):
         raise ValueError('Could not verify expected benchmark')
-    if initial or any(max(v[1])>state['markets'].get(market(s),{}).get('date','') for s,v in probe.items()):
+    listed={x['s'] for info in state['markets'].values() for x in info.get('today',{}).get('stocks',[])}
+    if initial or set(POOL)-listed or any(max(v[1])>state['markets'].get(market(s),{}).get('date','') for s,v in probe.items()):
         keys=[v[1] for v in MARKETS.values()]+list(POOL)
         raw={**probe,**batch(lambda s:quote(s,at),[s for s in keys if s not in probe])}
         now=datetime.now(UTC).replace(microsecond=0)
