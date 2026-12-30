@@ -6,6 +6,7 @@ from html import escape
 from wire import POOL, MARKETS, THEMES, UTC, SG, batch, quote, clock, market, cutoff, collect_news
 from signals import screen, impact, visible
 from news_rules import eligible, preferred
+from event_match import priority
 from tracking import watchlist, archive, clusters, reactions
 from industry import calculate, context
 from paper import MODES, new_account, settle, schedule
@@ -77,15 +78,15 @@ def news_cards(rows):
     result=[]
     for r in rows:
         best=preferred(r)
-        research=best['tier'].startswith('机构')
-        if len(result)>=800 and not research:
-            continue
         item={k:r[k] for k in ('topics','hits','tone','kind','why','scope','seen','published')}
         item.update({k:best[k] for k in ('source','url','title','tier','weight','origin')})
+        item['published']=min(v['published'] for v in [r]+r.get('copies',[]))
+        item['roles']=r.get('roles',{})
         item['historical']=not eligible(r)
         item['also']=[{k:v[k] for k in ('title','source','url','published')} for v in [r]+r.get('copies',[]) if v is not best]
         result.append(item)
-    return result
+    ranked=sorted(result,key=priority,reverse=True)
+    return ranked[:800]+[r for r in ranked[800:] if r['tier'].startswith('机构')]
 
 def view(state,rows,health,at):
     markets={m:{k:v for k,v in info.items() if k not in ('references','histories','risks')} for m,info in state['markets'].items()}
