@@ -17,6 +17,8 @@
 #mobileclock{display:none}.backup{display:flex;gap:14px;justify-content:space-between;align-items:center;flex-wrap:wrap;color:var(--muted);font-size:12px;padding-top:10px}.backup a{font-weight:600}.backup a:last-child{margin-left:auto}.preflight p{padding:7px 0}.preflight p+p{border-top:1px solid var(--line)}@media(max-width:1100px){#mobileclock{display:inline}.heading{margin-top:12px}}@media(max-width:450px){.backup{gap:4px;font-size:11px}.wrap{width:93%;max-width:1160px}}
 /* Keep the last panel in place when filtering down to a single stock. */
 #watchlist{min-height:calc(100vh - 5rem)}
+.grade,.via{font-size:12px;line-height:1.6;color:#526986}.grade{padding:2px 7px;background:#eef2f6;font-weight:600;border-radius:5px}.grade.primary{color:#164da8;background:#e5efff}.evidence{margin-top:7px}.reason{font-size:13px;margin-top:8px;color:#4c617d}.reason b{font-weight:600;color:#314b70}.copies{color:var(--blue);font-size:13px;margin-top:8px}.copies>div{margin:8px 0;padding-left:10px;border-left:2px solid #cee0f7}.copies a{font-size:13px;margin-top:2px}.news-note{font-size:12px;color:var(--muted);margin:-3px 0 15px}.news-note a{white-space:nowrap}#watchlist td,#watchlist th{padding-inline:7px}
+@media(max-width:650px){.filters select{flex-basis:45%;width:46%}.news-note{margin-top:0}.copies summary{padding:4px 0}.filters input{width:68%}}
 </style>
 </head><body>
 <header><div class="wrap">
@@ -34,7 +36,7 @@ let D,busy=false,queued=false,last='',limit=12,checkError='';
 const flatten=(xs,fn)=>[].concat(...xs.map(fn)),endOf=xs=>xs[xs.length-1];
 const pairs=items=>items.reduce((obj,row)=>{obj[row[0]]=row[1];return obj},{});
 const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const link=u=>/^https:\/\/(news\.google\.com|data\.eastmoney\.com)\//.test(u)?esc(u):null;
+const link=u=>/^https:\/\/(news\.google\.com|data\.eastmoney\.com|(?:newsletter\.)?semianalysis\.com)\//.test(u)?esc(u):null;
 const pct=(v,plus=false)=>(plus&&v>0?'+':'')+(v*100).toFixed(2)+'%';
 const tone=v=>v>0?'up':v<0?'down':'';
 const num=(v,n=2)=>v==null?'—':Number(v).toFixed(n);
@@ -48,7 +50,8 @@ function state(){
  const [p,q]=location.hash.slice(1).split('?'),s=new URLSearchParams(q);
  const valid=(k,x,f)=>Object.prototype.hasOwnProperty.call(x,s.get(k))?s.get(k):f;
  return {page:['today','portfolio','ledger','news','heat','events'].includes(p)?p:'today',mode:valid('mode',B,'joint'),market:valid('market',M,'all'),
- day:s.get('day')||'',group:s.get('group')||'',kind:s.get('kind')||'',story:s.get('story')||'',sort:valid('sort',{quality:1,short:1,heat:1,strength:1,relative:1,r5:1,gap:1},''),
+ day:s.get('day')||'',group:s.get('group')||'',kind:s.get('kind')||'',story:s.get('story')||'',sort:valid('sort',{newsNet:1,quality:1,short:1,heat:1,strength:1,relative:1,r5:1,gap:1},''),
+ source:valid('source',sourceTypes,''),rank:s.get('rank')==='weight'?'weight':'',
  topic:valid('topic',D.topics,''),stock:valid('stock',D.stocks,''),q:(s.get('q')||'').slice(0,90)};
 }
 function set(p,replace=false){
@@ -110,7 +113,7 @@ function trades(a,history){
  return table(fields,rows.map(o=>{
   let change=pct(o.fromWeight)+' → '+pct(o.toWeight);
   let side='<span class="tag '+(['买入','加仓','平空'].includes(o.op)?'up':'down')+'">'+esc(o.op)+'</span>';
-  const item=D.news.find(r=>r.url===o.url),named=item&&item.hits.includes(o.s);
+  const item=D.news.find(r=>r.url===o.url||(r.also||[]).some(a=>a.url===o.url)),named=item&&item.hits.includes(o.s);
   const context=(D.markets[o.m].today.stocks.find(v=>v.s===o.s)||{}).context;
   const label=item?(named?'点名报道':'主题报道'):'关联原文';
   const message=(!history&&context&&o.op==='买入'&&o.why==='事件与量价确认')?'主题热度与量价确认':o.why;
@@ -146,6 +149,24 @@ function portfolio(s){
  '当前空仓<small>模拟成交确认后，这里将显示成本、持仓占比与浮动收益。</small>')+'</section>';
  return html+'<section class="panel"><div class="headlink"><h2>最新消息</h2><button class="link" data-page="news">全部消息 →</button></div><div class="twocol">'+[1,-1].map(i=>newsBlock(D.news.filter(r=>r.tone===i&&(s.market==='all'||r.hits.some(k=>D.stocks[k].m===s.market))).slice(0,2),i,true)).join('')+'</div></section>';
 }
+function attribution(x,compact){
+ if(!x.tier)return '';
+ const by=x.origin&&x.origin!==x.source&&!x.origin.startsWith('公告/')?'<span class="via">'+(x.tier==='机构引述'?'引述 ':'稿源 ')+esc(x.origin)+'</span>':'';
+ const tag='<span class="grade '+(x.weight>=1?'primary':'')+'">'+esc(x.tier)+' · '+num(x.weight,2)+'×</span>';
+ const others=x.also||[];
+ const why='<p class="reason"><b>'+esc(x.scope)+' · '+esc(x.kind)+'</b>　'+esc(x.why)+'</p>';
+ const extra=others.length?'<details class="copies"><summary>合并 '+(others.length+1)+' 篇报道 · 仅计一次</summary>'+
+  others.map(v=>'<div><small>'+esc(v.source)+' · '+sg(v.published)+'</small>'+(link(v.url)?'<a href="'+link(v.url)+'" target="_blank" rel="noopener noreferrer">'+esc(v.title)+' ↗</a>':'')+'</div>').join('')+'</details>':'';
+ return '<div class="tags evidence">'+tag+by+(x.historical?'<small>归档 · 不计入信号</small>':'')+'</div>'+(compact?'':why+extra);
+}
+function qualityFilter(r,k){
+ if(!k)return true;
+ if(k==='semi')return r.origin==='SemiAnalysis'||r.source==='SemiAnalysis';
+ if(k==='merged')return !!(r.also&&r.also.length);
+ if(k==='research')return ['机构原文','机构引述'].includes(r.tier);
+ return r.tier===k;
+}
+const sourceTypes={'':'全部来源',semi:'SemiAnalysis',research:'机构研究与引述','机构原文':'机构原文','机构引述':'机构引述','公司公告':'公司公告','财经媒体':'财经媒体','一般报道':'一般报道','转载平台':'转载平台',merged:'已合并报道'};
 function newsBlock(rs,i,compact=false){
  let cl=i===1?'up':i===-1?'down':'muted', label=i===1?'利多线索':i===-1?'利空线索':'待确认';
  return '<section data-feed="'+i+'" class="'+(compact?'':'panel feed '+(i===1?'positive':i===-1?'negative':''))+'"><div class="headlink"><h3 class="'+cl+'"><span class="bullet"></span>'+label+'</h3>'+(compact?'':'<span class="count">'+rs.length+' 条</span>')+'</div>'+
@@ -153,16 +174,18 @@ function newsBlock(rs,i,compact=false){
   let tags=x.topics.map(t=>'<button class="tag" data-industry="'+esc(t)+'">'+esc(D.topics[t])+'</button>').join('')+
     x.hits.map(s=>'<button class="tag" data-tag="'+esc(s)+'">'+esc(D.stocks[s].name)+' · '+esc(s.slice(2).split('.')[0])+'</button>').join('');
   return '<article><div class="line"><small>'+esc(x.source)+'</small><small title="首次收录 '+sg(x.seen)+'">'+sg(x.published).slice(5)+'</small></div>'+
-    (link(x.url)?'<a href="'+link(x.url)+'" target="_blank" rel="noopener noreferrer">'+esc(x.title)+' ↗</a>':'<b>'+esc(x.title)+'</b>')+'<div class="tags">'+tags+(!x.hits.length?'<small>未点名个股</small>':'')+'</div></article>';
+    (link(x.url)?'<a href="'+link(x.url)+'" target="_blank" rel="noopener noreferrer">'+esc(x.title)+' ↗</a>':'<b>'+esc(x.title)+'</b>')+'<div class="tags">'+tags+(!x.hits.length?'<small>未点名个股</small>':'')+'</div>'+attribution(x,compact)+'</article>';
  }).join(''):'<div class="quiet">暂无匹配消息</div>')+
  (rs.length>limit?'<button class="link" data-more="1">再显示 12 条</button>':'')+'</section>';
 }
 function news(s){
- let filtered=D.news.filter(r=>(!s.topic||r.topics.includes(s.topic))&&(!s.stock||r.hits.includes(s.stock))&&(s.market==='all'||r.hits.some(k=>D.stocks[k].m===s.market))&&(!s.q||[r.title,r.source,...flatten(r.hits,k=>[k,D.stocks[k].name])].join(' ').toLowerCase().includes(s.q.toLowerCase())));
+ let filtered=D.news.filter(r=>qualityFilter(r,s.source)&&(!s.topic||r.topics.includes(s.topic))&&(!s.stock||r.hits.includes(s.stock))&&(s.market==='all'||r.hits.some(k=>D.stocks[k].m===s.market))&&(!s.q||[r.title,r.source,r.origin,...flatten(r.also||[],v=>[v.title,v.source]),...flatten(r.hits,k=>[k,D.stocks[k].name])].join(' ').toLowerCase().includes(s.q.toLowerCase())));
+ if(s.rank==='weight')filtered.sort((a,b)=>b.weight-a.weight||b.published.localeCompare(a.published));
  const options=(map,k)=>Object.entries(map).map(([a,b])=>'<option value="'+esc(a)+'" '+(a===s[k]?'selected':'')+'>'+esc(b)+'</option>').join('');
  const names=pairs(Object.entries(D.stocks).filter(([k,v])=>s.market==='all'||v.m===s.market).map(([k,v])=>[k,v.name+' · '+k.slice(2).split('.')[0]]));
- return '<div class="heading"><div><h1>新闻雷达</h1><span class="muted">最近 '+D.news.length+' 条中匹配 '+filtered.length+' 条 · 标题方向仅作线索</span></div>'+pill(M,'market',s.market)+'</div>'+
- '<div class="filters"><select id="topic" aria-label="行业">'+options({'':'全部行业',...D.topics},'topic')+'</select><select id="stock" aria-label="关联个股">'+options({'':'全部个股',...names},'stock')+'</select><input type="search" id="query" placeholder="搜索标题、来源或代码" aria-label="搜索消息" maxlength="90" value="'+esc(s.q)+'"><button data-clear="1">重置</button></div>'+
+ return '<div class="heading"><div><h1>新闻雷达</h1><span class="muted">匹配 '+filtered.length+' 条事件 · 来源权重不代表盈利概率</span></div>'+pill(M,'market',s.market)+'</div>'+
+ '<div class="filters"><select id="topic" aria-label="行业">'+options({'':'全部行业',...D.topics},'topic')+'</select><select id="stock" aria-label="关联个股">'+options({'':'全部个股',...names},'stock')+'</select><select id="source" aria-label="消息来源">'+options(sourceTypes,'source')+'</select><select id="rank" aria-label="新闻排序">'+options({'':'时间优先',weight:'高权重优先'},'rank')+'</select><input type="search" id="query" placeholder="搜索标题、来源或代码" aria-label="搜索消息" maxlength="90" value="'+esc(s.q)+'"><button data-clear="1">重置</button></div>'+
+ '<div class="news-note">同一事件的转载折叠计一次。标题方向仅作线索。<a target="_blank" rel="noopener noreferrer" href="https://newsletter.semianalysis.com/">SemiAnalysis ↗</a> '+(D.health.semiChecked?(D.health.semiOk?'最近读取 ':'保留旧记录 ')+sg(D.health.semiChecked):'官方订阅暂不可用')+'</div>'+
  '<div class="jump">'+[[1,"利多"],[-1,"利空"],[0,"待确认"]].map(([i,n])=>btn('jump',i,n+' '+filtered.filter(r=>r.tone===i).length)).join('')+'</div><div class="twocol">'+[1,-1].map(i=>newsBlock(filtered.filter(x=>x.tone===i),i)).join('')+'</div>'+newsBlock(filtered.filter(x=>!x.tone),0);
 }
 
@@ -180,7 +203,7 @@ function today(s){
  }).join('')+'</div>';
  html+='<section class="panel"><div class="heading2"><div><h2>下一开盘计划 <span class="count">· '+a.plan.length+' 笔</span></h2><small>按各市场独立本金计算。主题报道仅指行业线索，不代表个股取得订单。</small></div>'+pill(B,'mode',s.mode)+'</div>'+trades(a,false)+'<div class="line"><span class="muted">持仓 '+a.pos.length+' 项　可用现金 '+pct(a.free)+'　净敞口 '+pct(a.net)+'</span><button class="link" data-page="portfolio">查看模拟组合 →</button></div></section>';
  const sort=s.sort||'quality';
- const opts={quality:'多头质量',short:'空头信号',heat:'事件热度',strength:'个股强度',relative:'五日超额',r5:'五日涨幅',gap:'均线偏离'};
+ const opts={newsNet:'7 日消息净分',quality:'多头质量',short:'空头信号',heat:'事件热度',strength:'个股强度',relative:'五日超额',r5:'五日涨幅',gap:'均线偏离'};
  const orderKey=s.mode==='short'&&!s.sort?'short':sort;
  const stocks=flatten(keys,m=>D.markets[m].today.stocks).filter(x=>!s.topic||D.stocks[x.s].topic===s.topic)
    .sort((x,y)=>(y[orderKey]==null?-999:y[orderKey])-(x[orderKey]==null?-999:x[orderKey])||(y.heat||0)-(x.heat||0));
@@ -190,10 +213,10 @@ function today(s){
   if(p)return p.observe?'回调观察':p.side===1?'多头持仓':'空头持仓';
   return D.stocks[x.s].watch?'仅观察':x.quality==null?'缺完整报价':x.risk?'风险线索':x.leader?'强势观察':'观察';
  };
- const cols=['标的','状态','收盘','多头质量','空头信号','热度','5 日涨幅','5 日超额','偏离 MA20','量比'];
- const row=x=>[name(x.s,D.stocks[x.s].m),status(x),num(x.price,3),num(x.quality,1),x.short?num(x.short,1):'—',num(x.heat,1),
+ const cols=['标的','状态','收盘','7 日消息','多头质量','空头信号','热度','5 日涨幅','5 日超额','偏离 MA20','量比'];
+ const row=x=>[name(x.s,D.stocks[x.s].m),status(x),num(x.price,3),x.newsNet?'<b class="'+tone(x.newsNet)+'">'+(x.newsNet>0?'+':'')+num(x.newsNet,2)+'</b>':'—',num(x.quality,1),x.short?num(x.short,1):'—',num(x.heat,1),
                dataPct(x.r5),dataPct(x.relative),dataPct(x.gap),num(x.turn)];
- return html+'<section id="watchlist" class="panel"><div class="heading2"><div><h2>个股观察 <span class="count">· '+stocks.length+' 只</span></h2><small>按指标排序，只有上方计划会进入模拟执行。点股票查看新闻。</small></div><div class="actions">'+topicSelect(s)+'<select id="sort" aria-label="排序指标">'+Object.entries(opts).map(([k,v])=>'<option value="'+k+'" '+(k===orderKey?'selected':'')+'>'+v+' ↓</option>').join('')+'</select></div></div>'+table(cols,stocks.slice(0,limit).map(row),'没有匹配的标的')+(stocks.length>limit?'<button class="link" data-more="1">再显示 12 只</button>':'')+'</section>';
+ return html+'<section id="watchlist" class="panel"><div class="heading2"><div><h2>个股观察 <span class="count">· '+stocks.length+' 只</span></h2><small>7 日消息净分随新闻更新，反映点名报道的加权方向。只有上方计划进入模拟执行。</small></div><div class="actions">'+topicSelect(s)+'<select id="sort" aria-label="排序指标">'+Object.entries(opts).map(([k,v])=>'<option value="'+k+'" '+(k===orderKey?'selected':'')+'>'+v+' ↓</option>').join('')+'</select></div></div>'+table(cols,stocks.slice(0,limit).map(row),'没有匹配的标的')+(stocks.length>limit?'<button class="link" data-more="1">再显示 12 只</button>':'')+'</section>';
 }
 function heat(s){
  const days=[...new Set(flatten(D.baskets,x=>x.history.map(z=>z[0])))].sort().reverse();
@@ -245,7 +268,7 @@ function status(){
  const text='云端 '+sg(D.asof)+' · '+(last?'检查 '+last:'随页面载入');
  $('status').innerHTML='<span class="'+(delay?'stale':'')+'">云端 '+sg(D.asof).slice(5)+'</span><br>'+(last?'已检查 '+last:'已载入');
  $('mobileclock').textContent=text;
- $('stamp').textContent=text+' · 新闻 '+D.health.feeds+'/18 路 · A 股公告'+(D.health.announcements?'已接入':'暂缺');
+ $('stamp').textContent=text+' · 新闻 '+D.health.feeds+'/18 路 · 研究检索 '+(D.health.researchFeeds||0)+'/4 路 · A 股公告'+(D.health.announcements?'已接入':'暂缺');
 }
 function moreData(s){
  return D&&D.lite&&(['events','heat','news'].includes(s.page)||s.page==='ledger'&&markets(s.market).some(m=>{
@@ -280,20 +303,20 @@ document.addEventListener('click',e=>{
  if(a.jump){const pane=document.querySelector('[data-feed="'+a.jump+'"]');if(pane)pane.scrollIntoView();return}
  if(a.more){limit+=12;paint();return}
  limit=12;
- if(a.tag)set({page:'news',stock:a.tag,market:'all',topic:'',q:''});
- if(a.industry)set({page:'news',stock:'',market:'all',topic:a.industry,q:''});
- if(a.page)set({page:a.page,topic:'',stock:'',q:''});
+ if(a.tag)set({page:'news',stock:a.tag,market:'all',topic:'',q:'',source:''});
+ if(a.industry)set({page:'news',stock:'',market:'all',topic:a.industry,q:'',source:''});
+ if(a.page)set({page:a.page,topic:'',stock:'',q:'',source:'',rank:''});
  if(a.group)set({group:a.group});
  if(a.story)set({story:a.story});
  if(a.kind)set({kind:a.kind});
  if(a.latest)set({day:''});
  if(a.mode)set({mode:a.mode,sort:'' });
  if(a.market)set({market:a.market,stock:''});
- if(a.clear)set({stock:'',topic:'',market:'all',q:''});
+ if(a.clear)set({stock:'',topic:'',market:'all',q:'',source:'',rank:''});
 });
-document.addEventListener('change',e=>{if(['topic','stock','day','sort'].includes(e.target.id)){limit=12;set({[e.target.id]:e.target.value})}});
+document.addEventListener('change',e=>{if(['topic','stock','day','sort','source','rank'].includes(e.target.id)){limit=12;set({[e.target.id]:e.target.value})}});
 document.addEventListener('input',e=>{if(e.target.id==='query'){limit=12;set({q:e.target.value},true)}});
-const fallback=$('app').innerHTML, cacheKey='radar/brief/1';
+const fallback=$('app').innerHTML, cacheKey='radar/brief/2';
 const validSnapshot=v=>v&&v.markets&&v.health&&v.news&&Number.isFinite(Date.parse(v.asof))&&['us','cn','hk'].every(m=>v.markets[m]&&v.markets[m].today&&v.markets[m].books);
 function cached(){
  let list=[];

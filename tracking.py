@@ -5,6 +5,7 @@ from statistics import median
 import json
 
 from signals import mean
+from news_rules import eligible, origin, preferred, support
 from wire import MARKETS, THEMES, POOL, SG, clock, market
 
 def movement(row,day,base):
@@ -103,7 +104,7 @@ def clusters(rows):
     groups={}
     result=[]
     for x in sorted(rows,key=lambda r:r['seen']):
-        if not x['tone']:
+        if not x['tone'] or not eligible(x):
             continue
         seen=datetime.fromisoformat(x['seen'])
         cut=seen-timedelta(hours=72)
@@ -114,7 +115,9 @@ def clusters(rows):
             if g['last'] and seen<g['last']+timedelta(days=5):
                 continue
             g['rows']=[a for a in g['rows'] if datetime.fromisoformat(a['published'])>=cut]
-            other=next((a for a in g['rows'] if a['source']!=x['source']),None)
+            current=preferred(x,seen)
+            other=next((a for a in g['rows'] if origin(preferred(a,seen))!=origin(current)
+                        and support([preferred(a,seen),current])>=1.5),None)
             g['rows'].append(x)
             if other:
                 g['last']=seen

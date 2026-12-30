@@ -6,6 +6,7 @@ from types import SimpleNamespace
 import re
 
 from wire import POOL, LINK, SG, clock, market
+from news_rules import preferred, quality, origin, support, eligible
 
 def clip(x,a=0,b=1):
     return min(b,max(a,x))
@@ -22,15 +23,32 @@ def visible(rows,at):
     for r in rows:
         stamp=max(datetime.fromisoformat(r[k]) for k in ('seen','published'))
         age=(at-stamp).total_seconds()/86400
-        if 0<=age<=40:
-            result.append(dict(r,age=age,day=stamp.astimezone(SG).date().isoformat()))
+        if 0<=age<=40 and eligible(r):
+            best=preferred(r,at)
+            result.append(dict(r,weight=quality(best),origin=best.get('origin',best['source']),
+                               age=age,day=stamp.astimezone(SG).date().isoformat()))
     return result
+
+def impact(s,rows):
+    """Seven-day balance for this listing. A negative outlook is not an executable short."""
+    votes={}
+    for r in rows:
+        if r['age']>=7 or not r['tone'] or r['comment']:
+            continue
+        if s not in r['hits']:
+            continue
+        key=origin(r),r['day'],r['kind'],r['tone']
+        strength=quality(r)*(1-r['age']/7)*(1 if r['direct'] else .5)
+        votes[key]=max(strength,votes.get(key,0))
+    positive=sum(v for k,v in votes.items() if k[-1]>0)
+    negative=sum(v for k,v in votes.items() if k[-1]<0)
+    return round(positive-negative,2),negative
 
 def evidence(s,rows):
     p=POOL[s]
     def layer(r):
         if s in r['hits']:
-            return 3
+            return 3 if r['direct'] else 2
         if p['topic'] not in r['topics']:
             return 0
         if p['role'] in LINK and re.search(LINK[p['role']],r['title'],re.I):
@@ -39,30 +57,35 @@ def evidence(s,rows):
                    any(POOL[a]['role']==p['role'] for a in r['hits']))
     candidates=[dict(r,layer=layer(r)) for r in rows if r['tone']>0 and p['topic'] in r['topics'] and not r['comment']]
     votes={}
-    for r in sorted(candidates,key=lambda r:-r['age']):
+    for r in sorted(candidates,key=lambda r:(-quality(r),r['age'])):
         votes.setdefault((r['day'],r['layer'],r['kind'],tuple(r['hits'])),r)
     good=[r for r in votes.values() if r['layer'] and r['age']<=10]
     yes=[r for r in good if r['layer']>1]
-    if not yes and len({tuple(r['hits']) for r in good})>=2 and len({r['source'] for r in good})>=2:
+    if not yes and len({tuple(r['hits']) for r in good})>=2 and support(good)>=1.5:
         yes=good
     days=lambda a:len({r['day'] for r in a})
-    sources=lambda a:len({r['source'] for r in a})
+    sources=lambda a:len({origin(r) for r in a})
     heat=level=temp=fresh=0
     anchor=None
+    _,negative=impact(s,rows)
     if yes:
-        anchor=max(yes,key=lambda r:12*r['layer']-3*r['age']+5*r['hard'])
+        anchor=max(yes,key=lambda r:(12*r['layer']+5*r['hard'])*quality(r)-3*r['age'])
         level=anchor['layer']
         fresh=sum(r['age']<=3 for r in yes)
         previous=sum(r['layer']>0 and r['age']>10 for r in votes.values())
-        temp=heat=min(100,[0,11,25,40][level]+10*anchor['hard']+max(0,18-2.5*anchor['age'])+
-                      min(14,7*(days(yes)-1))+min(10,5*(sources(yes)-1))+6*(len(yes)>max(1,previous/3))+min(6,2*fresh))
+        raw=([0,11,25,40][level]+10*anchor['hard']+max(0,18-2.5*anchor['age'])+
+             min(14,7*(days(yes)-1))+min(10,5*(sources(yes)-1))+6*(len(yes)>max(1,previous/3))+min(6,2*fresh))
+        temp=heat=clip(raw*quality(anchor)-min(20,10*negative),0,100)
     else:
         near=[r for r in candidates if r['age']<=7]
-        if days(near)>=2 and sources(near)>=2 and min(r['age'] for r in near)<=3:
-            anchor=min(near,key=lambda r:r['age'])
-            temp=24+min(16,4*sources(near))+min(15,3*days(near))+6*any(r['hard'] for r in near)+5*(anchor['age']<=1)
+        if days(near)>=2 and support(near)>=1.5 and min(r['age'] for r in near)<=3:
+            anchor=max(near,key=lambda r:quality(r)-r['age']/10)
+            raw=24+min(16,4*sources(near))+min(15,3*days(near))+6*any(r['hard'] for r in near)+5*(anchor['age']<=1)
+            temp=clip(raw*support(near)/sources(near)-min(20,10*negative),0,100)
     bad=[r for r in rows if r['tone']<0 and r['direct'] and s in r['hits'] and r['age']<=7]
     warn=[r for r in bad if r['age']<=5]
+    if not any(quality(r)>=.8 for r in warn) and support(warn)<1.5:
+        warn=[]
     hard=any(r['score']!=18 for r in warn)
     return SimpleNamespace(T=temp,H=heat,level=level,age=anchor['age'] if anchor else 10,anchor=anchor,
                            context=bool(temp and not level),fresh=fresh>0,hard=hard,mild=bool(warn) and not hard,
@@ -145,15 +168,15 @@ def short_signal(x):
     x.short=0
     if not x.bad:
         return
-    r=max(x.bad,key=lambda n:n['score']-1.5*n['age'])
-    pubs=len({a['source'] for a in x.bad})
-    if r['score']<33 and pubs<2:
+    r=max(x.bad,key=lambda n:n['score']*quality(n)-1.5*n['age'])
+    pubs=len({origin(a) for a in x.bad})
+    if (r['score']<33 or quality(r)<.8) and support(x.bad)<1.5:
         return
     if x.level==3 and x.H>=45 and x.age<min(a['age'] for a in x.bad):
         return
     if x.r1<=-max(.1,2.5*x.vol) or x.r5<=-max(.2,4*x.vol):
         return
-    news=min(50,r['score']+max(0,5-r['age'])+min(6,3*(pubs-1))+min(4,len(x.bad)-1))
+    news=min(50,quality(r)*(r['score']+max(0,5-r['age']))+min(6,3*(pubs-1))+min(4,len(x.bad)-1))
     red=x.r1<0
     price=(8*(not x.m5)+8*(not x.m10)+6*(not x.m20)+5*(x.r3<0)+4*(x.r5<0)+5*x.low+
            4*red+4*(x.L<=.45)+3*(red and x.vr>=1.15)+3*(x.P<=.50))

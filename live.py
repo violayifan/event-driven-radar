@@ -4,7 +4,8 @@ from pathlib import Path
 import json
 from html import escape
 from wire import POOL, MARKETS, THEMES, UTC, SG, batch, quote, clock, market, cutoff, collect_news
-from signals import screen
+from signals import screen, impact, visible
+from news_rules import eligible, preferred
 from tracking import watchlist, archive, clusters, reactions
 from industry import calculate, context
 from paper import MODES, new_account, settle, schedule
@@ -71,14 +72,34 @@ def advance(state,raw,news,now):
     state['reactions']=reactions(px,dates,news)
     return state
 
+def news_cards(rows):
+    """One card per event. Retain supporting links and reserve space for specialist research."""
+    result=[]
+    for r in rows:
+        best=preferred(r)
+        research=best['tier'].startswith('机构')
+        if len(result)>=800 and not research:
+            continue
+        item={k:r[k] for k in ('topics','hits','tone','kind','why','scope','seen','published')}
+        item.update({k:best[k] for k in ('source','url','title','tier','weight','origin')})
+        item['historical']=not eligible(r)
+        item['also']=[{k:v[k] for k in ('title','source','url','published')} for v in [r]+r.get('copies',[]) if v is not best]
+        result.append(item)
+    return result
+
 def view(state,rows,health,at):
     markets={m:{k:v for k,v in info.items() if k not in ('references','histories','risks')} for m,info in state['markets'].items()}
+    recent=[x for x in visible(rows,at) if x['age']<7]
+    # Display-only intraday evidence. Frozen decisions remain on the local daily clock.
+    for info in markets.values():
+        daily=info['today']
+        info['today']=dict(daily,stocks=[dict(x,newsNet=impact(x['s'],recent)[0]) for x in daily['stocks']])
     events=clusters(rows)
     for event in events:
         event['reaction']=state.get('reactions',{}).get(event['s']+event['seen'])
     return dict(**state['tracking'],events=events,version=VERSION,start=state['start'],asof=at.isoformat(),markets=markets,health=health,
         topics={k:v[0] for k,v in THEMES.items()},stocks=POOL,
-        news=[{k:r[k] for k in ('title','url','source','seen','published','topics','hits','tone','kind')} for r in rows[:800]])
+        news=news_cards(rows))
 
 
 def brief(data):
@@ -93,7 +114,7 @@ def brief(data):
         markets[m]=dict(info,books=accounts)
     subset=[n for direction in (1,-1,0) for n in [r for r in data['news'] if r['tone']==direction][:6]]
     links={o.get('url') for info in markets.values() for b in info['books'].values() for o in b['pending']}
-    subset.extend(n for n in data['news'] if n['url'] in links and n not in subset)
+    subset.extend(n for n in data['news'] if (n['url'] in links or any(a['url'] in links for a in n.get('also',[]))) and n not in subset)
     return dict(version=data['version'],asof=data['asof'],start=data['start'],lite=True,markets=markets,
                 topics=data['topics'],stocks=data['stocks'],health=data['health'],news=subset,newsCount=len(data['news']))
 
@@ -138,7 +159,7 @@ def publish_views(data,out):
             title=escape(' '.join(r['title'].split()))
             for mark in ('\\','[',']','*','_','\x60','@','|'):
                 title=title.replace(mark,'&#'+str(ord(mark))+';')
-            lines.append('- '+when+' · '+data['topics'][r['topics'][0]]+' · '+title)
+            lines.append('- '+when+' · '+data['topics'][r['topics'][0]]+' · '+r.get('tier','报道')+' · '+title)
     Path('mobile.md').write_text('\n'.join(lines)+'\n',encoding='utf-8')
 
 def publish():
