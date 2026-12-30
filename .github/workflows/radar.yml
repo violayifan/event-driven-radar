@@ -28,7 +28,9 @@ jobs:
         run: |
           python3 continuity.py
           python3 -u live.py
-          python3 -u desk.py
+          # Only the isolated research reader needs the PDF dependency.
+          python3 -m pip install -q --disable-pip-version-check --target "$RUNNER_TEMP/report-reader" --only-binary=:all: --retries 1 --timeout 10 'pypdf==6.21.4' || echo "::warning::PDF reader unavailable. Keeping previously verified reports within the 30-day window."
+          PYTHONPATH="$RUNNER_TEMP/report-reader" python3 -u desk.py
           python3 -m json.tool public/insights.json >/dev/null
           python3 -m json.tool events.json >/dev/null
           python3 -m json.tool public/review.json >/dev/null
