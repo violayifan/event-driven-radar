@@ -15,6 +15,8 @@
 @media(max-width:940px){header .wrap{flex-wrap:wrap;padding-top:13px;gap:8px}nav{width:100%;order:3;gap:0}nav button{flex:1;padding:10px 2px;border-radius:0;border-bottom:3px solid transparent}nav button.on{background:#23477b;border-color:#8ec4ff}.stories{grid-template-columns:210px 1fr}}
 @media(max-width:650px){nav{display:grid;grid-template-columns:repeat(3,1fr)}nav button{padding:8px 2px;font-size:14px}.overview{display:block}.overview .panel{padding:12px 15px}.overview .panel .line+.line{margin-top:4px}.stories{display:block}.stories .panel:first-child{display:flex;overflow:auto;padding:6px}.stories button{white-space:nowrap;width:auto}.heading2 .actions{width:100%}.heading2 select{max-width:48%}.summary b b{font-size:inherit}}
 #mobileclock{display:none}.backup{display:flex;gap:14px;justify-content:space-between;align-items:center;flex-wrap:wrap;color:var(--muted);font-size:12px;padding-top:10px}.backup a{font-weight:600}.backup a:last-child{margin-left:auto}.preflight p{padding:7px 0}.preflight p+p{border-top:1px solid var(--line)}@media(max-width:1100px){#mobileclock{display:inline}.heading{margin-top:12px}}@media(max-width:450px){.backup{gap:4px;font-size:11px}.wrap{width:93%;max-width:1160px}}
+/* Keep the last panel in place when filtering down to a single stock. */
+#watchlist{min-height:calc(100vh - 5rem)}
 </style>
 </head><body>
 <header><div class="wrap">
@@ -53,7 +55,9 @@ function set(p,replace=false){
  let a={...state(),...p},page=a.page;delete a.page;
  Object.keys(a).forEach(k=>{if(!a[k])delete a[k]});
  const h='#'+page+'?'+new URLSearchParams(a);
- if(replace){history.replaceState(null,'',h);paint()}else if(h!==location.hash){location.hash=h}else render()
+ if(replace){history.replaceState(null,'',h);paint()}
+ else if(h!==location.hash){history.pushState(null,'',h);changed()}
+ else render()
 }
 function name(s,m){
  if(s.startsWith('@'))return '<div class="name"><b>'+esc(D.topics[s.slice(1)])+'</b><small>'+M[m]+' · 行业篮子</small></div>';
@@ -189,7 +193,7 @@ function today(s){
  const cols=['标的','状态','收盘','多头质量','空头信号','热度','5 日涨幅','5 日超额','偏离 MA20','量比'];
  const row=x=>[name(x.s,D.stocks[x.s].m),status(x),num(x.price,3),num(x.quality,1),x.short?num(x.short,1):'—',num(x.heat,1),
                dataPct(x.r5),dataPct(x.relative),dataPct(x.gap),num(x.turn)];
- return html+'<section class="panel"><div class="heading2"><div><h2>个股观察 <span class="count">· '+stocks.length+' 只</span></h2><small>按指标排序，只有上方计划会进入模拟执行。点股票查看新闻。</small></div><div class="actions">'+topicSelect(s)+'<select id="sort" aria-label="排序指标">'+Object.entries(opts).map(([k,v])=>'<option value="'+k+'" '+(k===orderKey?'selected':'')+'>'+v+' ↓</option>').join('')+'</select></div></div>'+table(cols,stocks.slice(0,limit).map(row),'没有匹配的标的')+(stocks.length>limit?'<button class="link" data-more="1">再显示 12 只</button>':'')+'</section>';
+ return html+'<section id="watchlist" class="panel"><div class="heading2"><div><h2>个股观察 <span class="count">· '+stocks.length+' 只</span></h2><small>按指标排序，只有上方计划会进入模拟执行。点股票查看新闻。</small></div><div class="actions">'+topicSelect(s)+'<select id="sort" aria-label="排序指标">'+Object.entries(opts).map(([k,v])=>'<option value="'+k+'" '+(k===orderKey?'selected':'')+'>'+v+' ↓</option>').join('')+'</select></div></div>'+table(cols,stocks.slice(0,limit).map(row),'没有匹配的标的')+(stocks.length>limit?'<button class="link" data-more="1">再显示 12 只</button>':'')+'</section>';
 }
 function heat(s){
  const days=[...new Set(flatten(D.baskets,x=>x.history.map(z=>z[0])))].sort().reverse();
@@ -312,7 +316,12 @@ async function readJSON(file){
  }finally{clearTimeout(timeout)}
 }
 function changed(){
- limit=12;paint();window.scrollTo(0,0);
+ const tab=document.querySelector('nav button.on');
+ const switching=tab&&tab.dataset.page!==state().page;
+ const select=document.activeElement;
+ limit=12;paint();
+ if(switching)window.scrollTo(0,0);
+ else if(select&&select.tagName==='SELECT'&&$(select.id))$(select.id).focus({preventScroll:true});
  if(!D||moreData(state()))refresh(true)
 }
 async function refresh(detail=false){
