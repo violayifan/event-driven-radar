@@ -46,7 +46,7 @@
 
 ## 利空线索
 
+- 12-30 18:22 · 大模型 · 一般报道 · Anthropic Halts Spyware-Style Hidden Device Profiling in Claude Desktop After Discovery
 - 12-30 16:51 · 芯片与制造 · 一般报道 · 勒索组织The Gentlemen宣称窃取台积电、AMD、IBM、日月光、安靠等企业数据
 - 12-30 16:35 · 网络安全 · 一般报道 · Ackman Sounds Cyber Alarm After Google Gemini Breach; CrowdStrike, Palo Alto, Okta Shares Climb
 - 12-30 16:19 · 医疗与 AI 医疗 · 一般报道 · 美好医疗境外医疗器械生产销售平台项目延期至2027年12月
-- 12-30 15:05 · 存储 · 一般报道 · AI Server Demand Diverts Capacity: Mobile DRAM Prices Surge 21% While NAND Falls 8%, Memory Market Polarizes
