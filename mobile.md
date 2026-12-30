@@ -38,9 +38,9 @@
 ## 利多线索
 
 - 12-30 09:56 · 具身智能 · 50厘米小型人形机器人订单火爆之后，量产交付成第一道坎
+- 12-30 09:53 · 加密资产 · 美国货币监理署正在审查7份稳定币发行商许可申请，段暂无获批案例
 - 12-30 09:35 · 具身智能 · He Xiaopeng: Humanoid Robot Profits to Surpass Auto Business Within 3-4 Years; IRON Mass Production Set for January 2027
 - 12-30 09:19 · 具身智能 · 元点机器人达成5000 台消费级人形机器人量产交付
-- 12-30 09:03 · 芯片与制造 · Google Scales Up Chip Business to Challenge NVIDIA, Launching 700 Billion Yuan AI Computing Power &quot;Star Wars&quot;
 
 ## 利空线索
 
