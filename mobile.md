@@ -41,8 +41,8 @@
 
 - 12-30 16:02 · 量子科技 · 一般报道 · Rigetti Computing jumps 7% after deploying India&#x27;s largest operational quantum computer
 - 12-30 15:53 · 存储 · 一般报道 · 澜起科技宣布量产两款客户端PMIC：面向LPCAMM2和DDR5 DIMM形态
+- 12-30 15:43 · 具身智能 · 一般报道 · 2026 具身智能年度三大榜单在京发布：100 家技术企业、方案商与产业买方上榜
 - 12-30 15:28 · 具身智能 · 一般报道 · AI² Robotics Releases AlphaBrain 2.0 Embodied Model With Hour-Scale Memory
-- 12-30 15:25 · 网络安全 · 一般报道 · GCSA正式发布进攻性安全大模型MANTA，启动全球公测
 
 ## 利空线索
 
