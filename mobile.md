@@ -46,7 +46,7 @@
 
 ## 利空线索
 
+- 12-30 16:51 · 芯片与制造 · 一般报道 · 勒索组织The Gentlemen宣称窃取台积电、AMD、IBM、日月光、安靠等企业数据
 - 12-30 16:35 · 网络安全 · 一般报道 · Ackman Sounds Cyber Alarm After Google Gemini Breach; CrowdStrike, Palo Alto, Okta Shares Climb
 - 12-30 15:05 · 存储 · 一般报道 · AI Server Demand Diverts Capacity: Mobile DRAM Prices Surge 21% While NAND Falls 8%, Memory Market Polarizes
 - 12-30 15:02 · 网络安全 · 一般报道 · Fronius confirms limited ransomware attack and extortion attempt
-- 12-30 14:29 · 存储 · 一般报道 · “Too Expensive, Not Buying”: IT Industry’s Low-Spec Strategy; NAND Prices to Reverse Course, Falling 3–8% in Q1 Next Year
