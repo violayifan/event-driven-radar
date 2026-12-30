@@ -4,6 +4,7 @@ from math import sqrt
 from statistics import stdev
 from wire import POOL, THEMES, clock, market
 from signals import clip, mean, visible
+from news_rules import quality, support
 
 def sign(x):
     return int(x>0)-int(x<0)
@@ -59,10 +60,14 @@ def context(world,m,d,at,news,books):
                 y=data[t][day]
                 other.append((y['trend']+y['mid'])/2)
         batch=[a for a in rows if a['age']<=30 and t in a['topics'] and not a['comment']]
-        firm=len({(a['seen'],a['source'],a['kind']) for a in batch if a['tone']>0})>=2
+        firm=support(a for a in batch if a['tone']>0)>=1.5
         failed=firm and q['r'][21]<0 and q['above']<.4 and q['c']<q['ma63']
-        adverse=any(a['score']>=33 for a in batch) or any(t in record for record in books.get('risks',[])[-21:])
-        stats[t]=dict(out=mean(other),firm=firm,bad=failed or adverse)
+        outlook=[a for a in batch if a['age']<=7 and a['kind'] in ('价格承压','需求承压')]
+        adverse=(any(a['score']>=33 and quality(a)>=.8 for a in batch)
+                 or any(quality(a)>=1.2 for a in outlook) or support(outlook)>=1.5
+                 or any(t in record for record in books.get('risks',[])[-21:]))
+        stats[t]=dict(out=mean(other),firm=firm,bad=failed or adverse,
+                      caution=any(quality(a)>=1.2 for a in outlook) or support(outlook)>=1.5)
     def share(test):
         return mean(test(z,stats[t]) for t,z in valid.items())
     bear=(share(lambda q,a:q['r'][63]<0)>.6 and share(lambda q,a:q['above']<.4 and q['r'][21]<0)>.4 and
@@ -73,7 +78,7 @@ def context(world,m,d,at,news,books):
     targets={}
     for t,q in valid.items():
         if stats[t]['firm'] and q['fast']>0 and q['mid']>0:
-            stage=1 if stats[t]['out']>0 and q['above']>.55 else .3
+            stage=1 if stats[t]['out']>0 and q['above']>.55 and not stats[t]['caution'] else .3
             targets['@'+t]=.4*stage/q['vol']/total
     return macro,targets
 
