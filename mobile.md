@@ -54,14 +54,14 @@
 
 ## 利多线索
 
-- 12-31 22:55 · 能源与电力 · 一般报道 · Nuclear Upgrades Meet AI Power Demand, but Oklo&#x27;s 88% Plunge Exposes the Sector&#x27;s Risk
-- 12-31 19:19 · 存储 · 机构原文 · &#91;News&#93; Samsung Reportedly Plans High-NA EUV Validation in 2027, Targets Industry-First DRAM Mass Production in 2028
-- 12-31 21:30 · 医疗与 AI 医疗 · 一般报道 · China Hospital Deploys Humanoid Robot To Monitor Cancer Treatment: What This Means For Future Of Healthcare
-- 12-31 20:19 · 大模型 · 一般报道 · Google to Upgrade Android Network Security to Defend Against Quantum Computing Attacks
+- 01-01 01:52 · 加密资产 · 一般报道 · 比特币开发者据称接近就后量子升级方案达成初步共识，草案预计1月底前发布
+- 01-01 01:52 · 具身智能 · 一般报道 · &quot;No teleop&quot;: Tesla unveils Optimus Gen 3 playing soccer
+- 01-01 01:35 · 具身智能 · 一般报道 · Tesla Unveils Optimus Gen 3 With Fully Autonomous Demonstrations &#91;Video&#93;
+- 01-01 01:05 · 具身智能 · 一般报道 · Tesla Unveils Optimus Gen 3, Running Fully On-Board With No Teleop
 
 ## 利空线索
 
-- 12-31 22:02 · 加密资产 · 一般报道 · Bitcoin price could fall to $40K in Q1 2027, CEO warns
-- 12-31 21:22 · 芯片与制造 · 一般报道 · Super Micro Lawsuit Claims an Nvidia Inspector Was Paid Off to Pass Data Centers
-- 12-31 20:39 · 网络安全 · 一般报道 · Google AI Breach Echoes SolarWinds. Here&#x27;s What Cybersecurity Stocks Did in the Year After.
-- 12-31 20:04 · 云与算力 · 一般报道 · Anthropic Class Action Lawsuit Over Hidden Claude Desktop Device Check
+- 01-01 01:32 · 芯片与制造 · 财经媒体 · Groq seeks to dismiss employee lawsuit over $20bn Nvidia licensing deal
+- 01-01 02:40 · 大模型 · 一般报道 · Anthropic is now being sued for snooping around Claude users’ computers
+- 01-01 01:34 · 网络安全 · 一般报道 · Hackers targeted Anthropic in Christmas AI breach that exposed Google code
+- 01-01 01:29 · 存储 · 一般报道 · Micron Stock Price Forecast — MU ($689.49) $818.50 Upside Target on $52B Buyback and Slowing DRAM Prices
