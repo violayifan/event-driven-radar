@@ -59,7 +59,7 @@
 
 ## 利空线索
 
+- 12-31 15:16 · 网络安全 · 一般报道 · Anthropic foils hacking attempts amid Google AI breach
 - 12-31 13:52 · 芯片与制造 · 一般报道 · Nvidia Chip Smuggling Lawsuit Alleges Inspector Payoff
 - 12-31 13:26 · 网络安全 · 一般报道 · Zoho确认数据泄露:钓鱼攻击致员工账户被盗用
 - 12-31 13:00 · 芯片与制造 · 一般报道 · Cash bribes, compromised inspections: Lawsuit alleges Nvidia employee helped conceal AI chip smuggling to China
-- 12-31 09:11 · 存储 · 机构原文 · &#91;News&#93; Samsung, SK hynix Reportedly Favor NAND Upgrades Over New Capacity in 2027 Amid Oversupply Risks
