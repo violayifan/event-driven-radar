@@ -52,7 +52,7 @@
 
 ## 利空线索
 
+- 12-31 13:26 · 网络安全 · 一般报道 · Zoho确认数据泄露:钓鱼攻击致员工账户被盗用
 - 12-31 09:11 · 存储 · 机构原文 · &#91;News&#93; Samsung, SK hynix Reportedly Favor NAND Upgrades Over New Capacity in 2027 Amid Oversupply Risks
 - 12-31 10:52 · 网络安全 · 一般报道 · 韩国出入境网站信息泄露 39.8万条个人信息遭窃
 - 12-31 10:49 · 芯片与制造 · 一般报道 · Indonesia prepares AI computing rules, defends Nvidia chip use amid US export curbs
-- 12-31 10:49 · 网络安全 · 一般报道 · 韩国近40万条外国人信息泄露 黑客攻击致数据外泄
