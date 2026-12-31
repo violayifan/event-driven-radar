@@ -45,10 +45,10 @@
 
 ## 利多线索
 
+- 12-31 08:04 · 存储 · 一般报道 · 影驰XTR Station系列AI PC首发13999元起：锐龙AI Max+ 395、最高128GB内存
 - 12-31 05:48 · 具身智能 · 一般报道 · Scientists Have Created Robots Powered By Living Muscle Tissue In Latest Creepy Robotics Breakthrough
 - 12-31 05:29 · 芯片与制造 · 一般报道 · Nvidia: Setting Out My Top Pick For 2027 (Rating Upgrade) (NASDAQ:NVDA)
 - 12-31 05:23 · 具身智能 · 一般报道 · Why demos don’t ship: Inside Anyware Robotics’ deployment engine for physical AI
-- 12-31 05:05 · 存储 · 一般报道 · Goldman Sachs Asset Management Cuts Memory Exposure for 2027 While Research Desk Upgrades Micron to Buy
 
 ## 利空线索
 
