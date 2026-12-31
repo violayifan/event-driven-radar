@@ -54,10 +54,10 @@
 
 ## 利多线索
 
+- 12-31 19:19 · 存储 · 机构原文 · &#91;News&#93; Samsung Reportedly Plans High-NA EUV Validation in 2027, Targets Industry-First DRAM Mass Production in 2028
+- 12-31 20:17 · 云与算力 · 一般报道 · China Physical AI Roundup: AI² Robotics Unveils AlphaBrain 2.0, Plus Xiaomi, Alibaba and ByteDance
 - 12-31 18:59 · 云与算力 · 一般报道 · 光模块开启新一轮涨价！800G现货涨10%、1.6T最高涨30%
 - 12-31 18:52 · 具身智能 · 一般报道 · Xiaomi Unveils Next-Generation Robot Foundation Model Xiaomi-Robotics-2
-- 12-31 18:27 · 大模型 · 一般报道 · 极目科技发布无人机“具身智能”大模型，让飞行决策从“到达位置”走向“完成任务”
-- 12-31 17:55 · 具身智能 · 一般报道 · Vingroup&#x27;s VinDynamics deploys humanoid robots at two Vincom malls in Hanoi
 
 ## 利空线索
 
