@@ -54,10 +54,10 @@
 
 ## 利多线索
 
+- 01-01 03:37 · 芯片与制造 · 一般报道 · Starcloud, backed by Nvidia, gets FCC approval for orbital data centers (NVDA)
 - 01-01 01:52 · 加密资产 · 一般报道 · 比特币开发者据称接近就后量子升级方案达成初步共识，草案预计1月底前发布
 - 01-01 01:52 · 具身智能 · 一般报道 · &quot;No teleop&quot;: Tesla unveils Optimus Gen 3 playing soccer
 - 01-01 01:35 · 具身智能 · 一般报道 · Tesla Unveils Optimus Gen 3 With Fully Autonomous Demonstrations &#91;Video&#93;
-- 01-01 01:05 · 具身智能 · 一般报道 · Tesla Unveils Optimus Gen 3, Running Fully On-Board With No Teleop
 
 ## 利空线索
 
