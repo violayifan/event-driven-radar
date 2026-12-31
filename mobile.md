@@ -54,10 +54,10 @@
 
 ## 利多线索
 
+- 12-31 22:55 · 能源与电力 · 一般报道 · Nuclear Upgrades Meet AI Power Demand, but Oklo&#x27;s 88% Plunge Exposes the Sector&#x27;s Risk
 - 12-31 19:19 · 存储 · 机构原文 · &#91;News&#93; Samsung Reportedly Plans High-NA EUV Validation in 2027, Targets Industry-First DRAM Mass Production in 2028
 - 12-31 21:30 · 医疗与 AI 医疗 · 一般报道 · China Hospital Deploys Humanoid Robot To Monitor Cancer Treatment: What This Means For Future Of Healthcare
 - 12-31 20:19 · 大模型 · 一般报道 · Google to Upgrade Android Network Security to Defend Against Quantum Computing Attacks
-- 12-31 20:17 · 云与算力 · 一般报道 · China Physical AI Roundup: AI² Robotics Unveils AlphaBrain 2.0, Plus Xiaomi, Alibaba and ByteDance
 
 ## 利空线索
 
