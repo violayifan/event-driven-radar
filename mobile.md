@@ -61,7 +61,7 @@
 
 ## 利空线索
 
+- 12-31 20:39 · 网络安全 · 一般报道 · Google AI Breach Echoes SolarWinds. Here&#x27;s What Cybersecurity Stocks Did in the Year After.
 - 12-31 20:04 · 云与算力 · 一般报道 · Anthropic Class Action Lawsuit Over Hidden Claude Desktop Device Check
 - 12-31 19:05 · 网络安全 · 一般报道 · After Google breach, Anthropic thwarts hacking attempts as AI security fears grow
 - 12-31 18:50 · 加密资产 · 一般报道 · From IPO mania to bitcoin’s bust, these 5 storylines defined markets in 2026
-- 12-31 18:05 · 存储 · 一般报道 · General-Purpose NAND Plunges 14% in December; PC DRAM Also Ends 8-Month Rally
