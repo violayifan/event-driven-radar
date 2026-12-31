@@ -53,6 +53,6 @@
 ## 利空线索
 
 - 12-31 09:34 · 网络安全 · 一般报道 · CrowdStrike and Palo Alto Networks rally on three breaches with no CVE named
+- 12-31 09:02 · 大模型 · 一般报道 · Hackers tried to steal Anthropic&#x27;s AI model around the time Google&#x27;s Gemini AI code was stolen
 - 12-31 08:09 · 云与算力 · 一般报道 · 窃取加密货币的iPhone恶意软件将服务器隐藏在Logo中，已感染数千台设备
 - 12-31 07:50 · 网络安全 · 一般报道 · 美股三大指数集体下跌 网络安全板块逆势走强 国际原油价格下挫
-- 12-31 07:38 · 加密资产 · 一般报道 · Coinbase 2026年要点：股票交易、裁员700人以及7.19亿美元利润反弹
