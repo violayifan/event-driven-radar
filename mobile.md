@@ -55,9 +55,9 @@
 ## 利多线索
 
 - 12-31 19:19 · 存储 · 机构原文 · &#91;News&#93; Samsung Reportedly Plans High-NA EUV Validation in 2027, Targets Industry-First DRAM Mass Production in 2028
+- 12-31 21:30 · 医疗与 AI 医疗 · 一般报道 · China Hospital Deploys Humanoid Robot To Monitor Cancer Treatment: What This Means For Future Of Healthcare
 - 12-31 20:17 · 云与算力 · 一般报道 · China Physical AI Roundup: AI² Robotics Unveils AlphaBrain 2.0, Plus Xiaomi, Alibaba and ByteDance
 - 12-31 20:02 · 加密资产 · 一般报道 · Bitcoin Developers Publish Quantum Upgrade Drafts A Month Early
-- 12-31 19:48 · 芯片与制造 · 一般报道 · Nvidia, Micron and Others Are “About Two-Thirds of the Expected Earnings Growth” in the S&amp;P 500, per Dan Nathan
 
 ## 利空线索
 
