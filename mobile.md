@@ -56,8 +56,8 @@
 
 - 12-31 19:19 · 存储 · 机构原文 · &#91;News&#93; Samsung Reportedly Plans High-NA EUV Validation in 2027, Targets Industry-First DRAM Mass Production in 2028
 - 12-31 20:17 · 云与算力 · 一般报道 · China Physical AI Roundup: AI² Robotics Unveils AlphaBrain 2.0, Plus Xiaomi, Alibaba and ByteDance
+- 12-31 20:02 · 加密资产 · 一般报道 · Bitcoin Developers Publish Quantum Upgrade Drafts A Month Early
 - 12-31 18:59 · 云与算力 · 一般报道 · 光模块开启新一轮涨价！800G现货涨10%、1.6T最高涨30%
-- 12-31 18:52 · 具身智能 · 一般报道 · Xiaomi Unveils Next-Generation Robot Foundation Model Xiaomi-Robotics-2
 
 ## 利空线索
 
