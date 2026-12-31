@@ -61,7 +61,7 @@
 
 ## 利空线索
 
+- 12-31 22:02 · 加密资产 · 一般报道 · Bitcoin price could fall to $40K in Q1 2027, CEO warns
 - 12-31 21:22 · 芯片与制造 · 一般报道 · Super Micro Lawsuit Claims an Nvidia Inspector Was Paid Off to Pass Data Centers
 - 12-31 20:39 · 网络安全 · 一般报道 · Google AI Breach Echoes SolarWinds. Here&#x27;s What Cybersecurity Stocks Did in the Year After.
 - 12-31 20:04 · 云与算力 · 一般报道 · Anthropic Class Action Lawsuit Over Hidden Claude Desktop Device Check
-- 12-31 19:05 · 网络安全 · 一般报道 · After Google breach, Anthropic thwarts hacking attempts as AI security fears grow
