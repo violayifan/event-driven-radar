@@ -54,10 +54,10 @@
 
 ## 利多线索
 
+- 12-31 16:36 · 具身智能 · 一般报道 · Gasgoo Daily: Li Auto&#x27;s Chip Unit Set for Additional Investment; Xiaomi Unveils New Robotics Model; IM Motors Advances LS8 Overseas Rollout
 - 12-31 15:16 · 存储 · 一般报道 · 国补没了 内存还可能涨价！王腾直言明年手机价格难以想象
 - 12-31 15:08 · 医疗与 AI 医疗 · 一般报道 · 医疗器械行业标准勘误管理规定发布实施
 - 12-31 15:06 · 具身智能 · 一般报道 · ViTai Robotics Launches VT-TacGlove Visuotactile Data-Collection Glove
-- 12-31 14:03 · 具身智能 · 一般报道 · 元思无界4条产线落子永康，“上海研发、永康制造”协同推动具身智能量产
 
 ## 利空线索
 
