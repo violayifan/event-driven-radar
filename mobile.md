@@ -61,7 +61,7 @@
 
 ## 利空线索
 
+- 01-01 04:45 · 加密资产 · 一般报道 · Coinbase, Kalshi Stock Perps Face Trading Halt After Court Ruling
 - 01-01 03:39 · 网络安全 · 一般报道 · Kansas Department of Wildlife and Parks suffers cybersecurity breach
 - 01-01 01:32 · 芯片与制造 · 财经媒体 · Groq seeks to dismiss employee lawsuit over $20bn Nvidia licensing deal
 - 01-01 02:40 · 大模型 · 一般报道 · Anthropic is now being sued for snooping around Claude users’ computers
-- 01-01 01:34 · 网络安全 · 一般报道 · Hackers targeted Anthropic in Christmas AI breach that exposed Google code
