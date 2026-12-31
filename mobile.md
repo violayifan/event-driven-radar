@@ -62,6 +62,6 @@
 ## 利空线索
 
 - 12-31 19:05 · 网络安全 · 一般报道 · After Google breach, Anthropic thwarts hacking attempts as AI security fears grow
+- 12-31 18:50 · 加密资产 · 一般报道 · From IPO mania to bitcoin’s bust, these 5 storylines defined markets in 2026
 - 12-31 18:05 · 存储 · 一般报道 · General-Purpose NAND Plunges 14% in December; PC DRAM Also Ends 8-Month Rally
 - 12-31 17:48 · 网络安全 · 一般报道 · 华容农商银行违反数据安全、网络安全等管理规定被罚
-- 12-31 17:47 · 存储 · 一般报道 · 内存终于降价了！华强北二手DDR4价格大跳水：800元跌至200多元
