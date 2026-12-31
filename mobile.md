@@ -63,5 +63,5 @@
 
 - 01-01 05:09 · 网络安全 · 一般报道 · Anthropic pledges to make cybersecurity ‘top priority’ in 2027 following AI lab breaches
 - 01-01 05:04 · 网络安全 · 一般报道 · Anthropic Blocks Breaches Resembling Hack at Google
+- 01-01 04:49 · 加密资产 · 一般报道 · 加密税务平台Bitcoin.Tax遭遇安全事件，用户账户及交易数据或已泄露
 - 01-01 04:45 · 加密资产 · 一般报道 · Coinbase, Kalshi Stock Perps Face Trading Halt After Court Ruling
-- 01-01 04:26 · 网络安全 · 一般报道 · 法国关闭身份证及护照办理平台,疑似1.2亿份驾照记录遭泄露
