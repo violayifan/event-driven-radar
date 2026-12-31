@@ -63,7 +63,7 @@
 
 ## 利空线索
 
+- 01-01 05:53 · 存储 · 一般报道 · DDR5 and NAND Price Drops: Real for Chips, Not for RAM Kits
 - 01-01 05:30 · 网络安全 · 一般报道 · NAU, UA investigate cybersecurity issues following Christmas Eve attacks
 - 01-01 05:09 · 网络安全 · 一般报道 · Anthropic pledges to make cybersecurity ‘top priority’ in 2027 following AI lab breaches
 - 01-01 05:04 · 网络安全 · 一般报道 · Anthropic Blocks Breaches Resembling Hack at Google
-- 01-01 04:49 · 加密资产 · 一般报道 · 加密税务平台Bitcoin.Tax遭遇安全事件，用户账户及交易数据或已泄露
