@@ -56,10 +56,10 @@
 
 ## 利多线索
 
+- 01-01 06:51 · 量子科技 · 一般报道 · Rigetti Computing Secures $8.4M India Quantum System Deal
 - 01-01 06:22 · 具身智能 · 一般报道 · Tesla Unveils Optimus 3 Playing Soccer on Its Own &#91;VIDEO&#93;
 - 01-01 05:29 · 具身智能 · 一般报道 · Tesla Unveils Optimus Gen 3 Humanoid Robot in Autonomous Demo Video
 - 01-01 03:37 · 芯片与制造 · 一般报道 · Starcloud, backed by Nvidia, gets FCC approval for orbital data centers (NVDA)
-- 01-01 01:52 · 加密资产 · 一般报道 · 比特币开发者据称接近就后量子升级方案达成初步共识，草案预计1月底前发布
 
 ## 利空线索
 
