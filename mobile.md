@@ -54,14 +54,14 @@
 
 ## 利多线索
 
-- 12-31 16:36 · 具身智能 · 一般报道 · Gasgoo Daily: Li Auto&#x27;s Chip Unit Set for Additional Investment; Xiaomi Unveils New Robotics Model; IM Motors Advances LS8 Overseas Rollout
-- 12-31 15:16 · 存储 · 一般报道 · 国补没了 内存还可能涨价！王腾直言明年手机价格难以想象
-- 12-31 15:08 · 医疗与 AI 医疗 · 一般报道 · 医疗器械行业标准勘误管理规定发布实施
-- 12-31 15:06 · 具身智能 · 一般报道 · ViTai Robotics Launches VT-TacGlove Visuotactile Data-Collection Glove
+- 12-31 18:59 · 云与算力 · 一般报道 · 光模块开启新一轮涨价！800G现货涨10%、1.6T最高涨30%
+- 12-31 18:52 · 具身智能 · 一般报道 · Xiaomi Unveils Next-Generation Robot Foundation Model Xiaomi-Robotics-2
+- 12-31 18:27 · 大模型 · 一般报道 · 极目科技发布无人机“具身智能”大模型，让飞行决策从“到达位置”走向“完成任务”
+- 12-31 17:55 · 具身智能 · 一般报道 · Vingroup&#x27;s VinDynamics deploys humanoid robots at two Vincom malls in Hanoi
 
 ## 利空线索
 
-- 12-31 15:36 · 云与算力 · 一般报道 · iPhone数据窃取恶意软件将控制服务器地址藏于品牌Logo图片中,iVerify披露
-- 12-31 15:16 · 网络安全 · 一般报道 · Anthropic foils hacking attempts amid Google AI breach
-- 12-31 13:52 · 芯片与制造 · 一般报道 · Nvidia Chip Smuggling Lawsuit Alleges Inspector Payoff
-- 12-31 13:26 · 网络安全 · 一般报道 · Zoho确认数据泄露:钓鱼攻击致员工账户被盗用
+- 12-31 19:05 · 网络安全 · 一般报道 · After Google breach, Anthropic thwarts hacking attempts as AI security fears grow
+- 12-31 18:05 · 存储 · 一般报道 · General-Purpose NAND Plunges 14% in December; PC DRAM Also Ends 8-Month Rally
+- 12-31 17:48 · 网络安全 · 一般报道 · 华容农商银行违反数据安全、网络安全等管理规定被罚
+- 12-31 17:47 · 存储 · 一般报道 · 内存终于降价了！华强北二手DDR4价格大跳水：800元跌至200多元
