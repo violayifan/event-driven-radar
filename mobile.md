@@ -53,6 +53,6 @@
 ## 利空线索
 
 - 12-31 09:11 · 存储 · 机构原文 · &#91;News&#93; Samsung, SK hynix Reportedly Favor NAND Upgrades Over New Capacity in 2027 Amid Oversupply Risks
+- 12-31 10:52 · 网络安全 · 一般报道 · 韩国出入境网站信息泄露 39.8万条个人信息遭窃
+- 12-31 10:49 · 芯片与制造 · 一般报道 · Indonesia prepares AI computing rules, defends Nvidia chip use amid US export curbs
 - 12-31 10:49 · 网络安全 · 一般报道 · 韩国近40万条外国人信息泄露 黑客攻击致数据外泄
-- 12-31 09:34 · 网络安全 · 一般报道 · CrowdStrike and Palo Alto Networks rally on three breaches with no CVE named
-- 12-31 09:02 · 大模型 · 一般报道 · Hackers tried to steal Anthropic&#x27;s AI model around the time Google&#x27;s Gemini AI code was stolen
