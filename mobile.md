@@ -56,14 +56,14 @@
 
 ## 利多线索
 
+- 01-02 06:33 · 大模型 · 一般报道 · OpenAI And Meta&#x27;s Quiet Voice Agent Launches Pose A Direct Threat To SoundHound AI (NASDAQ: SOUN) Heading Into 2027
 - 01-02 06:10 · 具身智能 · 一般报道 · Tesla Unveils Optimus Gen 3 Robot: What the Viral Video Means for the Stock
 - 01-02 05:20 · 能源与电力 · 一般报道 · Nuclear &amp; Fusion Energy: Major Industry Deals and AI Breakthroughs
 - 01-02 03:45 · 加密资产 · 一般报道 · Galaxy 研究主管：2026 年比特币开源开发创历史新高，1140 人贡献 44510 次代码提交
-- 01-02 03:16 · 芯片与制造 · 一般报道 · Opinion: Broadcom, Micron and Nvidia “Should Do Very Well Next Year,” per Bryn Talkington. The Market’s Earnings Growth Lives There
 
 ## 利空线索
 
 - 01-02 05:40 · 存储 · 一般报道 · 三星将停产P-Die DDR5内存 转向新一代Q-Die
+- 01-02 05:30 · 网络安全 · 一般报道 · Chemist Warehouse 遭数据泄露，网站关闭且恢复时间未定
 - 01-02 03:15 · 存储 · 机构引述 · TrendForce Predicts NAND Drop and DRAM Rise in Q1 2027
 - 01-02 03:53 · 大模型 · 一般报道 · Axios investigation finds more undisclosed user tracking in Claude and ChatGPT
-- 01-02 03:48 · 云与算力 · 一般报道 · Anthropic Faces Lawsuit Over Claude Desktop Device Checks and Data Sharing
