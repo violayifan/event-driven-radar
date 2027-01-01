@@ -56,10 +56,10 @@
 
 ## 利多线索
 
+- 01-01 13:35 · 云与算力 · 一般报道 · Microsoft rolls out cybersecurity AI in three regions, without direct chat access
+- 01-01 12:42 · 云与算力 · 一般报道 · New NC laws include Bitcoin ATM protections, Medicaid work requirements, restrictions on absentee ballot drop-offs, and a voter-approved income tax rate cap
 - 01-01 12:30 · 具身智能 · 一般报道 · Tesla Unveils Optimus Gen 3 Robot That Plays Soccer Autonomously
 - 01-01 11:39 · 大模型 · 一般报道 · Anthropic CTO Apologizes for Claude Privacy Lapses and Launches Audits
-- 01-01 09:49 · 具身智能 · 一般报道 · Robots Play Soccer Without Remote Control: Tesla Unveils Optimus Gen 3
-- 01-01 09:48 · 具身智能 · 一般报道 · 特斯拉发布，最新人形机器人实际运行画面
 
 ## 利空线索
 
