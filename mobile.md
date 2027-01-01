@@ -56,10 +56,10 @@
 
 ## 利多线索
 
+- 01-01 11:39 · 大模型 · 一般报道 · Anthropic CTO Apologizes for Claude Privacy Lapses and Launches Audits
 - 01-01 09:49 · 具身智能 · 一般报道 · Robots Play Soccer Without Remote Control: Tesla Unveils Optimus Gen 3
 - 01-01 09:48 · 具身智能 · 一般报道 · 特斯拉发布，最新人形机器人实际运行画面
 - 01-01 08:26 · 具身智能 · 一般报道 · Tesla unveils Optimus Gen 3 robots playing football and moving a sofa, without teleoperation
-- 01-01 06:51 · 量子科技 · 一般报道 · Rigetti Computing Secures $8.4M India Quantum System Deal
 
 ## 利空线索
 
