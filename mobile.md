@@ -56,10 +56,10 @@
 
 ## 利多线索
 
+- 01-01 21:23 · 大模型 · 一般报道 · SpaceXSI launches Grok 5 in beta narrowing the gap with OpenAI and Anthropic
 - 01-01 20:27 · 存储 · 一般报道 · 1个月跌了多达20% 内存现货、合约价都撑不住了：但三巨头还坚持涨价
 - 01-01 18:58 · 芯片与制造 · 一般报道 · LG Electronics Unveils Onspire AI Mobility Brand for CES 2027 With Nvidia, Qualcomm and Google
 - 01-01 18:58 · 芯片与制造 · 一般报道 · LG unveils Onspire AI-vehicle brand with Nvidia, Qualcomm, Google
-- 01-01 18:43 · 加密资产 · 一般报道 · Sykka Launches Virtual Card for Direct Stablecoin Spending
 
 ## 利空线索
 
