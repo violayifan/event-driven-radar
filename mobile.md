@@ -57,9 +57,9 @@
 ## 利多线索
 
 - 01-01 17:11 · 具身智能 · 一般报道 · “具身智能产教融合文博创新联合体”在沪发布
+- 01-01 16:05 · 存储 · 一般报道 · 内存涨价潮下终端智能设备开发的应对策略
 - 01-01 14:37 · 具身智能 · 一般报道 · Tesla unveils third-generation Optimus with autonomous task capabilities
 - 01-01 13:35 · 云与算力 · 一般报道 · Microsoft rolls out cybersecurity AI in three regions, without direct chat access
-- 01-01 12:42 · 云与算力 · 一般报道 · New NC laws include Bitcoin ATM protections, Medicaid work requirements, restrictions on absentee ballot drop-offs, and a voter-approved income tax rate cap
 
 ## 利空线索
 
