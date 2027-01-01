@@ -63,7 +63,7 @@
 
 ## 利空线索
 
+- 01-01 13:27 · 网络安全 · 一般报道 · Vail Resorts遭勒索团伙泄露数据,890万个电子邮件地址曝光
 - 01-01 13:00 · 网络安全 · 一般报道 · Privacy And Cybersecurity Litigation To Watch In 2027
 - 01-01 12:48 · 网络安全 · 一般报道 · TriHealth&#x27;s computer systems breached in cyberattack
 - 01-01 11:53 · 存储 · 一般报道 · 小米卢伟冰：内存涨价还没到头
-- 01-01 10:33 · 网络安全 · 一般报道 · AI start-up Plaud, which runs note-taking platform, hit by cybersecurity incident in Singapore
