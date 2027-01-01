@@ -63,7 +63,7 @@
 
 ## 利空线索
 
+- 01-01 14:58 · 加密资产 · 一般报道 · Brasil Bitcoin Pledges No Customer Losses After Breach
+- 01-01 14:39 · 大模型 · 一般报道 · Justin Sun recalls missing chance to acquire FTX’s 13% Anthropic stake
 - 01-01 13:49 · 芯片与制造 · 一般报道 · Memory Wins Despite Halved Stock Prices as Nvidia Falls and Apple Rises
 - 01-01 13:27 · 网络安全 · 一般报道 · Vail Resorts遭勒索团伙泄露数据,890万个电子邮件地址曝光
-- 01-01 13:10 · 网络安全 · 一般报道 · Chemist Warehouse customers hit by cybersecurity breach
-- 01-01 13:00 · 网络安全 · 一般报道 · Privacy And Cybersecurity Litigation To Watch In 2027
