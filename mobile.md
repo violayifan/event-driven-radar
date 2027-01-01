@@ -64,6 +64,6 @@
 ## 利空线索
 
 - 01-02 03:15 · 存储 · 机构引述 · TrendForce Predicts NAND Drop and DRAM Rise in Q1 2027
+- 01-02 03:53 · 大模型 · 一般报道 · Axios investigation finds more undisclosed user tracking in Claude and ChatGPT
 - 01-02 03:48 · 云与算力 · 一般报道 · Anthropic Faces Lawsuit Over Claude Desktop Device Checks and Data Sharing
 - 01-02 01:45 · 网络安全 · 一般报道 · Pakistan PM orders tighter cybersecurity after disruptions to digital banking services
-- 01-02 01:02 · 网络安全 · 一般报道 · Vendor’s Cybersecurity Issue Delays Milwaukee Parking Permit Price Hike
