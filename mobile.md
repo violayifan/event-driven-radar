@@ -56,14 +56,14 @@
 
 ## 利多线索
 
+- 01-02 03:16 · 芯片与制造 · 一般报道 · Opinion: Broadcom, Micron and Nvidia “Should Do Very Well Next Year,” per Bryn Talkington. The Market’s Earnings Growth Lives There
 - 01-02 00:31 · 加密资产 · 一般报道 · US Spot-Bitcoin ETFs See First Annual Net Outflow Since Launch, With About $8 Billion Exiting in 2026
 - 01-01 23:59 · 网络安全 · 一般报道 · Del. Michael Feggans unveils 2027 artificial intelligence and cybersecurity legislative agenda
 - 01-01 23:13 · 具身智能 · 一般报道 · Tesla unveils human-like ‘Optimus’ robots with shocking soccer demo (Video)
-- 01-01 23:03 · 芯片与制造 · 一般报道 · TSMC continues its historic $265 billion investment, breaking ground on its fifth fab, unveiling South Campus in Phoenix
 
 ## 利空线索
 
+- 01-02 03:15 · 存储 · 机构引述 · TrendForce Predicts NAND Drop and DRAM Rise in Q1 2027
 - 01-02 01:45 · 网络安全 · 一般报道 · Pakistan PM orders tighter cybersecurity after disruptions to digital banking services
 - 01-02 01:02 · 网络安全 · 一般报道 · Vendor’s Cybersecurity Issue Delays Milwaukee Parking Permit Price Hike
 - 01-02 00:50 · 网络安全 · 一般报道 · Plaud Users&#x27; Recordings, Transcriptions And AI Summaries Were Accessed In A Recent Breach
-- 01-02 00:38 · 芯片与制造 · 一般报道 · DDR5 chip prices fall 9.8% as DDR4 prices stop rising
