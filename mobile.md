@@ -63,7 +63,7 @@
 
 ## 利空线索
 
+- 01-01 15:50 · 存储 · 一般报道 · 2027开年好消息：内存9个月来首次降价！
 - 01-01 14:58 · 加密资产 · 一般报道 · Brasil Bitcoin Pledges No Customer Losses After Breach
 - 01-01 14:39 · 大模型 · 一般报道 · Justin Sun recalls missing chance to acquire FTX’s 13% Anthropic stake
 - 01-01 13:49 · 芯片与制造 · 一般报道 · Memory Wins Despite Halved Stock Prices as Nvidia Falls and Apple Rises
-- 01-01 13:27 · 网络安全 · 一般报道 · Vail Resorts遭勒索团伙泄露数据,890万个电子邮件地址曝光
