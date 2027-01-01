@@ -56,10 +56,10 @@
 
 ## 利多线索
 
+- 01-02 00:31 · 加密资产 · 一般报道 · US Spot-Bitcoin ETFs See First Annual Net Outflow Since Launch, With About $8 Billion Exiting in 2026
 - 01-01 23:59 · 网络安全 · 一般报道 · Del. Michael Feggans unveils 2027 artificial intelligence and cybersecurity legislative agenda
 - 01-01 23:13 · 具身智能 · 一般报道 · Tesla unveils human-like ‘Optimus’ robots with shocking soccer demo (Video)
 - 01-01 21:43 · 大模型 · 一般报道 · Anthropic Launches Claude 3D Builds to Turn Text Prompts into 3D Printable Models
-- 01-01 21:23 · 大模型 · 一般报道 · SpaceXSI launches Grok 5 in beta narrowing the gap with OpenAI and Anthropic
 
 ## 利空线索
 
