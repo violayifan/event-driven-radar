@@ -63,7 +63,7 @@
 
 ## 利空线索
 
+- 01-01 16:49 · 网络安全 · 一般报道 · AI note-taking firm Plaud hit by cybersecurity incident; user data including recordings and transcripts accessed
 - 01-01 16:43 · 大模型 · 一般报道 · Claude AI Solana Price Prediction: $190 Peak in 2028
 - 01-01 16:12 · 加密资产 · 一般报道 · Brasil Bitcoin Breach: No User Losses, $6.7M Outflow
 - 01-01 16:01 · 大模型 · 一般报道 · Anthropic discloses a second Claude data leak involving fraud detection vendor Sift
-- 01-01 15:50 · 存储 · 一般报道 · 2027开年好消息：内存9个月来首次降价！
