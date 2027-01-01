@@ -63,7 +63,7 @@
 
 ## 利空线索
 
+- 01-02 01:45 · 网络安全 · 一般报道 · Pakistan PM orders tighter cybersecurity after disruptions to digital banking services
 - 01-02 01:02 · 网络安全 · 一般报道 · Vendor’s Cybersecurity Issue Delays Milwaukee Parking Permit Price Hike
 - 01-02 00:38 · 芯片与制造 · 一般报道 · DDR5 chip prices fall 9.8% as DDR4 prices stop rising
 - 01-01 23:03 · 网络安全 · 一般报道 · 米其林集团遭遇网络安全事件，部分系统中断
-- 01-01 23:02 · 存储 · 一般报道 · Motley Fool writer sees Sandisk better protected than Micron if memory prices fall
