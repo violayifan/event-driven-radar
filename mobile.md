@@ -63,7 +63,7 @@
 
 ## 利空线索
 
+- 01-01 18:54 · 网络安全 · 一般报道 · Zapier数据泄露，哪些API密钥和令牌需要立即更换
 - 01-01 16:53 · 云与算力 · 一般报道 · iPhone信息窃取木马P7借耐克、Facebook、Telegram商标图片隐藏控制服务器- 安全
 - 01-01 16:49 · 网络安全 · 一般报道 · AI note-taking firm Plaud hit by cybersecurity incident; user data including recordings and transcripts accessed
 - 01-01 16:43 · 大模型 · 一般报道 · Claude AI Solana Price Prediction: $190 Peak in 2028
-- 01-01 16:12 · 加密资产 · 一般报道 · Brasil Bitcoin Breach: No User Losses, $6.7M Outflow
