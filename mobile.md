@@ -59,11 +59,11 @@
 - 01-02 00:31 · 加密资产 · 一般报道 · US Spot-Bitcoin ETFs See First Annual Net Outflow Since Launch, With About $8 Billion Exiting in 2026
 - 01-01 23:59 · 网络安全 · 一般报道 · Del. Michael Feggans unveils 2027 artificial intelligence and cybersecurity legislative agenda
 - 01-01 23:13 · 具身智能 · 一般报道 · Tesla unveils human-like ‘Optimus’ robots with shocking soccer demo (Video)
-- 01-01 21:43 · 大模型 · 一般报道 · Anthropic Launches Claude 3D Builds to Turn Text Prompts into 3D Printable Models
+- 01-01 23:03 · 芯片与制造 · 一般报道 · TSMC continues its historic $265 billion investment, breaking ground on its fifth fab, unveiling South Campus in Phoenix
 
 ## 利空线索
 
+- 01-02 00:38 · 芯片与制造 · 一般报道 · DDR5 chip prices fall 9.8% as DDR4 prices stop rising
 - 01-01 23:03 · 网络安全 · 一般报道 · 米其林集团遭遇网络安全事件，部分系统中断
 - 01-01 23:02 · 存储 · 一般报道 · Motley Fool writer sees Sandisk better protected than Micron if memory prices fall
 - 01-01 22:31 · 存储 · 一般报道 · Sandisk or Micron: Here&#x27;s the Stock I Think Is Better Protected If Memory Prices Fall
-- 01-01 22:22 · 芯片与制造 · 一般报道 · A Congressman on the Panel Investigating Nvidia Just Sold Nvidia Stock
