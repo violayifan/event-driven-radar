@@ -63,7 +63,7 @@
 
 ## 利空线索
 
+- 01-01 23:03 · 网络安全 · 一般报道 · 米其林集团遭遇网络安全事件，部分系统中断
 - 01-01 22:31 · 存储 · 一般报道 · Sandisk or Micron: Here&#x27;s the Stock I Think Is Better Protected If Memory Prices Fall
 - 01-01 22:22 · 芯片与制造 · 一般报道 · A Congressman on the Panel Investigating Nvidia Just Sold Nvidia Stock
 - 01-01 20:32 · 网络安全 · 一般报道 · ‘An arms race’: Cybersecurity prof says to expect more outages with AI tech advances
-- 01-01 19:01 · 存储 · 机构引述 · TrendForce sees memory prices cooling as Micron leans on HBM and long-term contracts
