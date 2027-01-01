@@ -63,7 +63,7 @@
 
 ## 利空线索
 
+- 01-01 22:22 · 芯片与制造 · 一般报道 · A Congressman on the Panel Investigating Nvidia Just Sold Nvidia Stock
 - 01-01 20:32 · 网络安全 · 一般报道 · ‘An arms race’: Cybersecurity prof says to expect more outages with AI tech advances
 - 01-01 19:01 · 存储 · 机构引述 · TrendForce sees memory prices cooling as Micron leans on HBM and long-term contracts
 - 01-01 18:54 · 网络安全 · 一般报道 · Zapier数据泄露，哪些API密钥和令牌需要立即更换
-- 01-01 16:53 · 云与算力 · 一般报道 · iPhone信息窃取木马P7借耐克、Facebook、Telegram商标图片隐藏控制服务器- 安全
