@@ -56,10 +56,10 @@
 
 ## 利多线索
 
+- 01-01 23:13 · 具身智能 · 一般报道 · Tesla unveils human-like ‘Optimus’ robots with shocking soccer demo (Video)
 - 01-01 21:43 · 大模型 · 一般报道 · Anthropic Launches Claude 3D Builds to Turn Text Prompts into 3D Printable Models
 - 01-01 21:23 · 大模型 · 一般报道 · SpaceXSI launches Grok 5 in beta narrowing the gap with OpenAI and Anthropic
 - 01-01 20:27 · 存储 · 一般报道 · 1个月跌了多达20% 内存现货、合约价都撑不住了：但三巨头还坚持涨价
-- 01-01 18:58 · 芯片与制造 · 一般报道 · LG Electronics Unveils Onspire AI Mobility Brand for CES 2027 With Nvidia, Qualcomm and Google
 
 ## 利空线索
 
