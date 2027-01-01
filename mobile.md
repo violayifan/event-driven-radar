@@ -63,7 +63,7 @@
 
 ## 利空线索
 
+- 01-02 06:29 · 网络安全 · 一般报道 · People affected by 2020 CRA cybersecurity breach could be paid $5,000
 - 01-02 05:40 · 存储 · 一般报道 · 三星将停产P-Die DDR5内存 转向新一代Q-Die
 - 01-02 05:30 · 网络安全 · 一般报道 · Chemist Warehouse 遭数据泄露，网站关闭且恢复时间未定
 - 01-02 03:15 · 存储 · 机构引述 · TrendForce Predicts NAND Drop and DRAM Rise in Q1 2027
-- 01-02 03:53 · 大模型 · 一般报道 · Axios investigation finds more undisclosed user tracking in Claude and ChatGPT
