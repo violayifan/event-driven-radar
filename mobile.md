@@ -56,14 +56,14 @@
 
 ## 利多线索
 
+- 01-01 17:18 · 加密资产 · 一般报道 · Anthony Scaramucci Sees Bitcoin Above $80,000 in 2027, Expects BTC Quantum Upgrade by June: ‘I’m Buying More’
 - 01-01 17:11 · 具身智能 · 一般报道 · “具身智能产教融合文博创新联合体”在沪发布
 - 01-01 16:05 · 存储 · 一般报道 · 内存涨价潮下终端智能设备开发的应对策略
 - 01-01 14:37 · 具身智能 · 一般报道 · Tesla unveils third-generation Optimus with autonomous task capabilities
-- 01-01 13:35 · 云与算力 · 一般报道 · Microsoft rolls out cybersecurity AI in three regions, without direct chat access
 
 ## 利空线索
 
+- 01-01 16:53 · 云与算力 · 一般报道 · iPhone信息窃取木马P7借耐克、Facebook、Telegram商标图片隐藏控制服务器- 安全
 - 01-01 16:49 · 网络安全 · 一般报道 · AI note-taking firm Plaud hit by cybersecurity incident; user data including recordings and transcripts accessed
 - 01-01 16:43 · 大模型 · 一般报道 · Claude AI Solana Price Prediction: $190 Peak in 2028
 - 01-01 16:12 · 加密资产 · 一般报道 · Brasil Bitcoin Breach: No User Losses, $6.7M Outflow
-- 01-01 16:01 · 大模型 · 一般报道 · Anthropic discloses a second Claude data leak involving fraud detection vendor Sift
