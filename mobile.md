@@ -56,10 +56,10 @@
 
 ## 利多线索
 
+- 01-01 18:58 · 芯片与制造 · 一般报道 · LG Electronics Unveils Onspire AI Mobility Brand for CES 2027 With Nvidia, Qualcomm and Google
 - 01-01 18:43 · 加密资产 · 一般报道 · Sykka Launches Virtual Card for Direct Stablecoin Spending
 - 01-01 18:41 · 加密资产 · 一般报道 · Waystone Compromise Brings Bitcoin Developers Closer to Post-Quantum Upgrade
 - 01-01 17:22 · 能源与电力 · 一般报道 · Adani unveils Rs 2.5 lakh crore nuclear power push as part of five ‘generational bets’
-- 01-01 17:18 · 加密资产 · 一般报道 · Anthony Scaramucci Sees Bitcoin Above $80,000 in 2027, Expects BTC Quantum Upgrade by June: ‘I’m Buying More’
 
 ## 利空线索
 
