@@ -56,10 +56,10 @@
 
 ## 利多线索
 
+- 01-02 06:10 · 具身智能 · 一般报道 · Tesla Unveils Optimus Gen 3 Robot: What the Viral Video Means for the Stock
 - 01-02 05:20 · 能源与电力 · 一般报道 · Nuclear &amp; Fusion Energy: Major Industry Deals and AI Breakthroughs
 - 01-02 03:45 · 加密资产 · 一般报道 · Galaxy 研究主管：2026 年比特币开源开发创历史新高，1140 人贡献 44510 次代码提交
 - 01-02 03:16 · 芯片与制造 · 一般报道 · Opinion: Broadcom, Micron and Nvidia “Should Do Very Well Next Year,” per Bryn Talkington. The Market’s Earnings Growth Lives There
-- 01-02 00:31 · 加密资产 · 一般报道 · US Spot-Bitcoin ETFs See First Annual Net Outflow Since Launch, With About $8 Billion Exiting in 2026
 
 ## 利空线索
 
