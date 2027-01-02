@@ -63,7 +63,7 @@
 
 ## 利空线索
 
+- 01-02 15:07 · 存储 · 一般报道 · &#91;Weekly IT Report&#93; Memory Supercycle&#x27;s Turning Point: DRAM Price Growth Slows While NAND Prices Reverse
 - 01-02 11:33 · 网络安全 · 一般报道 · Michelin Confirms Cybersecurity Incident, Isolates IT Systems as Services Face Disruption Risk
 - 01-02 10:28 · 加密资产 · 一般报道 · Bitcoin price news: BTC falls 4% on fresh wave of attacks against Iran
 - 01-02 10:04 · 网络安全 · 一般报道 · 澳連鎖藥房爆數據泄露事件 四千餘顧客受影響
-- 01-02 09:56 · 加密资产 · 一般报道 · Bitcoin Price Falls Below $47,000 After Iran Strikes
