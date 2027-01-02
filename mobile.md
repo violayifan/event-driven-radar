@@ -56,10 +56,10 @@
 
 ## 利多线索
 
+- 01-02 09:21 · 大模型 · 一般报道 · Breaking: Anthropic Unveils New Regulation – Users Under 18 Prohibited From Using Claude Effective Today
 - 01-02 08:57 · 加密资产 · 一般报道 · Oil prices climb, bitcoin slides as U.S. and Israel launch new strikes on Iran
 - 01-02 06:33 · 大模型 · 一般报道 · OpenAI And Meta&#x27;s Quiet Voice Agent Launches Pose A Direct Threat To SoundHound AI (NASDAQ: SOUN) Heading Into 2027
 - 01-02 06:10 · 具身智能 · 一般报道 · Tesla Unveils Optimus Gen 3 Robot: What the Viral Video Means for the Stock
-- 01-02 05:20 · 能源与电力 · 一般报道 · Nuclear &amp; Fusion Energy: Major Industry Deals and AI Breakthroughs
 
 ## 利空线索
 
