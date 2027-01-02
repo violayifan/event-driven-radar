@@ -56,14 +56,14 @@
 
 ## 利多线索
 
+- 01-02 17:32 · 大模型 · 一般报道 · Claude launches age checks for new accounts in three US states
 - 01-02 16:23 · 加密资产 · 一般报道 · Espresso’s Bitcoin Quantum Test Ran Without an Upgrade
 - 01-02 16:03 · 芯片与制造 · 一般报道 · 内存涨价涨成国运了：韩国芯片价格堪比黄金、一年猛涨4倍
 - 01-02 12:47 · 云与算力 · 一般报道 · 1.6T光模块成本上升，下一代产品或涨价
-- 01-02 11:42 · 具身智能 · 一般报道 · 特斯拉发布第三代人形机器人演示视频 自主操作惊艳亮相
 
 ## 利空线索
 
+- 01-02 17:21 · 存储 · 一般报道 · 内存库存升至15周 笔记本需求走弱促使PC厂商削减2027年DRAM订单
 - 01-02 17:10 · 存储 · 一般报道 · 固态硬盘终于要降价了！闪存市场将供过于求：厂商降价清库存
 - 01-02 15:43 · 加密资产 · 一般报道 · Alby shuts down systems after hackers breach Bitcoin wallet service
 - 01-02 15:32 · 网络安全 · 一般报道 · Cybersecurity: DigitalSignage.com Data Breach Affects 349,000 Users
-- 01-02 15:12 · 网络安全 · 一般报道 · AI录音设备厂商Plaud确认数据泄露，部分用户转写与摘要被访问
