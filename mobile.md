@@ -66,4 +66,4 @@
 - 01-02 10:28 · 加密资产 · 一般报道 · Bitcoin price news: BTC falls 4% on fresh wave of attacks against Iran
 - 01-02 10:04 · 网络安全 · 一般报道 · 澳連鎖藥房爆數據泄露事件 四千餘顧客受影響
 - 01-02 09:56 · 加密资产 · 一般报道 · Bitcoin Price Falls Below $47,000 After Iran Strikes
-- 01-02 08:14 · 网络安全 · 一般报道 · Foxit Provides Update on Cybersecurity Incident; Investigation Identifies Additional Affected Services
+- 01-02 09:52 · 网络安全 · 一般报道 · 网络安全技能缺口导致平均数据泄露成本增加 176 万美元
