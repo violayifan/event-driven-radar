@@ -57,9 +57,9 @@
 ## 利多线索
 
 - 01-02 20:44 · 加密资产 · 一般报道 · HashKey Group Upgrades Wallets To Resist Future Quantum Attacks
+- 01-02 20:00 · 大模型 · 一般报道 · Ollama本地部署大模型指南：从安装到API调用全流程解析
 - 01-02 19:45 · 加密资产 · 一般报道 · UE mining community launches new cloud mining app supporting Bitcoin, Dogecoin, and Litecoin mining
 - 01-02 17:32 · 大模型 · 一般报道 · Claude launches age checks for new accounts in three US states
-- 01-02 16:23 · 加密资产 · 一般报道 · Espresso’s Bitcoin Quantum Test Ran Without an Upgrade
 
 ## 利空线索
 
