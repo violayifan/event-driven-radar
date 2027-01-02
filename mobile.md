@@ -56,10 +56,10 @@
 
 ## 利多线索
 
+- 01-02 20:44 · 加密资产 · 一般报道 · HashKey Group Upgrades Wallets To Resist Future Quantum Attacks
 - 01-02 19:45 · 加密资产 · 一般报道 · UE mining community launches new cloud mining app supporting Bitcoin, Dogecoin, and Litecoin mining
 - 01-02 17:32 · 大模型 · 一般报道 · Claude launches age checks for new accounts in three US states
 - 01-02 16:23 · 加密资产 · 一般报道 · Espresso’s Bitcoin Quantum Test Ran Without an Upgrade
-- 01-02 16:03 · 芯片与制造 · 一般报道 · 内存涨价涨成国运了：韩国芯片价格堪比黄金、一年猛涨4倍
 
 ## 利空线索
 
