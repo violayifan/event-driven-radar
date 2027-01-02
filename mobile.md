@@ -63,7 +63,7 @@
 
 ## 利空线索
 
+- 01-02 17:10 · 存储 · 一般报道 · 固态硬盘终于要降价了！闪存市场将供过于求：厂商降价清库存
 - 01-02 15:43 · 加密资产 · 一般报道 · Alby shuts down systems after hackers breach Bitcoin wallet service
 - 01-02 15:32 · 网络安全 · 一般报道 · Cybersecurity: DigitalSignage.com Data Breach Affects 349,000 Users
 - 01-02 15:12 · 网络安全 · 一般报道 · AI录音设备厂商Plaud确认数据泄露，部分用户转写与摘要被访问
-- 01-02 15:07 · 存储 · 一般报道 · &#91;Weekly IT Report&#93; Memory Supercycle&#x27;s Turning Point: DRAM Price Growth Slows While NAND Prices Reverse
