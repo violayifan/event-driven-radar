@@ -63,7 +63,7 @@
 
 ## 利空线索
 
+- 01-02 08:15 · 云与算力 · 一般报道 · 马自达服务器遭黑客入侵，10831条账户信息泄露
 - 01-02 08:11 · 网络安全 · 一般报道 · Pennsylvania Small Business Cybersecurity Costs and Breach Reporting
 - 01-02 07:48 · 网络安全 · 一般报道 · Gilbert investigates cybersecurity incident amid broader concerns across Arizona
 - 01-02 07:27 · 网络安全 · 一般报道 · Cybersecurity experts weigh in after TriHealth warns patients of recent data breach
-- 01-02 06:29 · 网络安全 · 一般报道 · People affected by 2020 CRA cybersecurity breach could be paid $5,000
