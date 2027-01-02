@@ -63,7 +63,7 @@
 
 ## 利空线索
 
+- 01-02 10:04 · 网络安全 · 一般报道 · 澳連鎖藥房爆數據泄露事件 四千餘顧客受影響
 - 01-02 09:56 · 加密资产 · 一般报道 · Bitcoin Price Falls Below $47,000 After Iran Strikes
 - 01-02 08:14 · 网络安全 · 一般报道 · Foxit Provides Update on Cybersecurity Incident; Investigation Identifies Additional Affected Services
 - 01-02 08:11 · 网络安全 · 一般报道 · Pennsylvania Small Business Cybersecurity Costs and Breach Reporting
-- 01-02 08:06 · 云与算力 · 一般报道 · 马自达服务器遭黑客入侵，10831条账户信息泄露
