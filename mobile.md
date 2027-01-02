@@ -56,10 +56,10 @@
 
 ## 利多线索
 
+- 01-02 12:47 · 云与算力 · 一般报道 · 1.6T光模块成本上升，下一代产品或涨价
 - 01-02 11:42 · 具身智能 · 一般报道 · 特斯拉发布第三代人形机器人演示视频 自主操作惊艳亮相
 - 01-02 10:52 · 网络安全 · 一般报道 · 伊朗媒体称发布红色网络警报应对可能发生的网络安全事件-中新网
 - 01-02 10:34 · 存储 · 一般报道 · TOPC推出A-TS MoDT主板：标配 32 GB LPDDR5x-8000 内存，3999元起
-- 01-02 09:21 · 大模型 · 一般报道 · Breaking: Anthropic Unveils New Regulation – Users Under 18 Prohibited From Using Claude Effective Today
 
 ## 利空线索
 
